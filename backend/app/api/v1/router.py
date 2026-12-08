@@ -18,6 +18,8 @@ from app.api.v1 import (
     analysis,
     auth,
     backups,
+    chatbot,
+    criteria_data,
     curriculum,
     digital_twin,
     documents,
@@ -39,6 +41,7 @@ v1_router.include_router(users.router)
 v1_router.include_router(subjects.router)
 v1_router.include_router(faculty_data.router)
 v1_router.include_router(curriculum.router)
+v1_router.include_router(criteria_data.router)
 v1_router.include_router(requirements.router)
 v1_router.include_router(documents.router)
 v1_router.include_router(analysis.router)
@@ -47,4 +50,5 @@ v1_router.include_router(gaps.router)
 v1_router.include_router(reports.router)
 v1_router.include_router(notifications.router)
 v1_router.include_router(backups.router)
+v1_router.include_router(chatbot.router)
 

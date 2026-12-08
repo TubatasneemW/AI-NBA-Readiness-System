@@ -143,6 +143,7 @@ def load_all_rules() -> None:
         criterion4_rules,
         criterion5_rules,
         criterion6_rules,
+        tier2_2025_rules,
     )
     # Register all rules from each criterion module
     for module, registry_attr in [
@@ -150,6 +151,7 @@ def load_all_rules() -> None:
         (criterion4_rules, "CRITERION4_RULES"),
         (criterion5_rules, "CRITERION5_RULES"),
         (criterion6_rules, "CRITERION6_RULES"),
+        (tier2_2025_rules, "TIER2_2025_RULES"),
     ]:
         registry = getattr(module, registry_attr, {})
         for key, fn in registry.items():

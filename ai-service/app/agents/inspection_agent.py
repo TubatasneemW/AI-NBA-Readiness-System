@@ -124,13 +124,16 @@ def calculate_inspection_verification_ratios(
 
 def run_virtual_inspection_audit(
     department_data: Optional[Dict[str, Any]] = None,
-    mock_response: Optional[str] = None
+    compliance_analysis: Optional[str] = None,
+    coordinator_summary: Optional[str] = None,
+    mock_response: Optional[str] = None,
+    data: Optional[Dict[str, Any]] = None
 ) -> str:
     """
     Run an end-to-end Virtual Inspection Cockpit audit for visiting evaluators.
-
-    Computes deterministic verification ratios and highlights physical audit red flags.
     """
+    if department_data is None and data is not None:
+        department_data = data
     if department_data is None:
         department_data = {}
 
@@ -175,6 +178,12 @@ VERIFIED AUDIT DATA
 ==================================================
 
 {audit_json}
+
+Supporting Compliance Findings:
+{compliance_analysis or "Deterministic gap calculations supplied in audit data above."}
+
+Supporting Coordinator Findings:
+{coordinator_summary or "Consolidated metrics supplied in audit data above."}
 
 ==================================================
 OUTPUT FORMAT

@@ -3,6 +3,18 @@
 .env
 *.env
 
+# Runtime data & local databases
+nba_readiness.db
+*.db
+*.sqlite3
+data/
+documents/uploads/
+scratch/
+
+# Node / Next.js
+node_modules/
+.next/
+
 # Python cache
 __pycache__/
 *.py[cod]

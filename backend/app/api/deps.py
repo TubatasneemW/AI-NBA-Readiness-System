@@ -131,9 +131,9 @@ def resolve_faculty_profile(faculty_id: str | uuid.UUID, db: Session):
     return faculty
 
 
-def verify_faculty_owner_or_admin(faculty_id: str | uuid.UUID, user: User, db: Session):
+def verify_faculty_owner_or_hod(faculty_id: str | uuid.UUID, user: User, db: Session):
     """
-    Ensure the user is HOD, ADMIN, or the owner faculty member.
+    Ensure the user is HOD or the owner faculty member.
     Returns the resolved FacultyProfile or raises HTTPException.
     """
     from app.models.user import UserRoleName
@@ -145,10 +145,10 @@ def verify_faculty_owner_or_admin(faculty_id: str | uuid.UUID, user: User, db: S
             detail="Faculty profile not found.",
         )
 
-    is_admin_or_hod = user.has_role(UserRoleName.ADMIN.value) or user.has_role(UserRoleName.HOD.value)
+    is_hod = user.has_role(UserRoleName.HOD.value)
     is_owner = user.faculty_profile is not None and user.faculty_profile.id == faculty.id
 
-    if not (is_admin_or_hod or is_owner):
+    if not (is_hod or is_owner):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You are not authorized to view or modify this faculty member's records.",
@@ -157,7 +157,11 @@ def verify_faculty_owner_or_admin(faculty_id: str | uuid.UUID, user: User, db: S
     return faculty
 
 
-def verify_subject_faculty_or_admin(
+# Backward compatibility alias
+verify_faculty_owner_or_admin = verify_faculty_owner_or_hod
+
+
+def verify_subject_faculty_or_hod(
     subject_id: uuid.UUID,
     user: User,
     db: Session,
@@ -165,11 +169,8 @@ def verify_subject_faculty_or_admin(
 ):
     """
     Ensure the user has access to the subject:
-    - For read operations (require_write_permission=False):
-      ADMIN, HOD, or actively assigned faculty members.
-    - For academic write operations (require_write_permission=True):
-      HOD or an actively assigned faculty member.
-      Admins do NOT automatically receive unrestricted academic-data editing permissions.
+    - HOD has departmental academic oversight.
+    - Faculty must be actively assigned.
     """
     from app.models.academic import FacultySubjectAssignment, Subject
     from app.models.user import UserRoleName
@@ -183,15 +184,6 @@ def verify_subject_faculty_or_admin(
 
     # HOD has departmental academic oversight
     if user.has_role(UserRoleName.HOD.value):
-        return subject
-
-    # System Administrator read-only for monitoring/audit; writing classroom records is forbidden
-    if user.has_role(UserRoleName.ADMIN.value):
-        if require_write_permission:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Administrators do not have academic data editing permissions for subjects. Academic records must be managed by assigned faculty or the department HOD.",
-            )
         return subject
 
     # Faculty must be actively assigned
@@ -216,3 +208,7 @@ def verify_subject_faculty_or_admin(
         )
 
     return subject
+
+
+# Backward compatibility alias
+verify_subject_faculty_or_admin = verify_subject_faculty_or_hod

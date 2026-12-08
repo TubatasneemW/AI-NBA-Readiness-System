@@ -29,7 +29,6 @@ class UserAccountStatus(str, enum.Enum):
 
 class UserRoleName(str, enum.Enum):
     """Supported roles in the system."""
-    ADMIN = "ADMIN"
     HOD = "HOD"
     FACULTY = "FACULTY"
 

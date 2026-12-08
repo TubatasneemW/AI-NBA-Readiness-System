@@ -37,11 +37,11 @@ router = APIRouter(prefix="/backups", tags=["Backup & Restore"])
 def create_backup(
     body: BackupCreateRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ):
     """
     Creates a full backup archive (.zip) bundling database state and uploaded evidence files.
-    Generates SHA-256 checksum and audit record. Restricted to ADMIN.
+    Generates SHA-256 checksum and audit record. Restricted to HOD.
     """
     service = BackupService(db)
     record = service.create_backup(
@@ -59,10 +59,10 @@ def create_backup(
 )
 def list_backups(
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ):
     """
-    List all created system backup records. Restricted to ADMIN.
+    List all created system backup records. Restricted to HOD.
     """
     service = BackupService(db)
     records = service.list_backups(current_user=current_user)
@@ -77,11 +77,11 @@ def list_backups(
 def validate_backup(
     backup_identifier: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ):
     """
     Validates backup file presence, SHA-256 checksum, manifest structure, and
-    executes directory traversal security checks against archive members. Restricted to ADMIN.
+    executes directory traversal security checks against archive members. Restricted to HOD.
     """
     service = BackupService(db)
     return service.validate_backup(
@@ -99,12 +99,12 @@ def restore_backup(
     backup_identifier: str,
     body: RestoreRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ):
     """
     Perform a dry-run validation or explicit restoration from an authenticated archive.
     Requires explicit confirm_destructive_acknowledged=True and dry_run=False to unpack.
-    Restricted to ADMIN.
+    Restricted to HOD.
     """
     service = BackupService(db)
     return service.restore_backup(

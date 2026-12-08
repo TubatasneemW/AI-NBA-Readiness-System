@@ -83,7 +83,7 @@ class BackupService:
           - data_dump.json: Structured snapshot of core entities
           - evidence/: Active uploaded evidence documents
         """
-        if not current_user.has_role(UserRoleName.ADMIN.value):
+        if not current_user.has_role(UserRoleName.HOD.value):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only System Administrators are authorized to create backups.",
@@ -180,7 +180,7 @@ class BackupService:
         """
         Validate archive existence, checksum integrity, manifest structure, and path security.
         """
-        if not current_user.has_role(UserRoleName.ADMIN.value):
+        if not current_user.has_role(UserRoleName.HOD.value):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only System Administrators are authorized to validate backups.",
@@ -279,12 +279,12 @@ class BackupService:
         """
         Execute or simulate restore operation.
         Enforces strict safety rules:
-          - Only ADMIN role allowed
+          - Only HOD role allowed
           - Dry-run validation always checks archive validity and safe extraction paths
           - Actual restore requires explicit confirm_destructive_acknowledged=True
           - Automated test safety: will not destroy running DB unless target is isolated
         """
-        if not current_user.has_role(UserRoleName.ADMIN.value):
+        if not current_user.has_role(UserRoleName.HOD.value):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only System Administrators are authorized to perform restore operations.",
@@ -359,7 +359,7 @@ class BackupService:
         )
 
     def list_backups(self, current_user: User) -> List[BackupRecord]:
-        if not current_user.has_role(UserRoleName.ADMIN.value):
+        if not current_user.has_role(UserRoleName.HOD.value):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only System Administrators can list system backups.",

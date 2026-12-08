@@ -42,7 +42,7 @@ router = APIRouter(prefix="/gaps", tags=["Gap Analysis"])
 def generate_gaps(
     body: GapGenerateRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.FACULTY.value)),
 ):
     """
     Scans requirement evaluations and evidence. Automatically creates readiness gaps
@@ -96,7 +96,7 @@ def list_gaps(
 def create_gap(
     body: GapCreateRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.FACULTY.value)),
 ):
     service = GapService(db)
     gap = service.create_gap(body, current_user)
@@ -163,7 +163,7 @@ def update_gap(
     gap_id: uuid.UUID,
     body: GapUpdateRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ):
     service = GapService(db)
     gap = service.update_gap(gap_id, body, current_user)

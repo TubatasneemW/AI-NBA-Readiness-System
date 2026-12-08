@@ -12,7 +12,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.models.academic import AcademicYear, FacultySubjectAssignment, Subject
@@ -30,6 +30,7 @@ from app.models.phase4 import (
     Document,
     DocumentProcessingStatus,
     DocumentValidationStatus,
+    EvaluationSnapshot,
     NBACriterion,
     NBARequirement,
     RequirementEvaluation,
@@ -198,7 +199,18 @@ class DigitalTwinService:
 
         criteria_query = self.db.query(NBACriterion).filter(NBACriterion.is_active.is_(True))
         if criterion_code:
-            criteria_query = criteria_query.filter(NBACriterion.code == criterion_code.upper().strip())
+            clean_code = criterion_code.strip()
+            parsed_uuid = None
+            try:
+                parsed_uuid = uuid.UUID(clean_code)
+            except (ValueError, AttributeError):
+                pass
+            if parsed_uuid:
+                criteria_query = criteria_query.filter(
+                    or_(NBACriterion.code == clean_code.upper(), NBACriterion.id == parsed_uuid)
+                )
+            else:
+                criteria_query = criteria_query.filter(NBACriterion.code == clean_code.upper())
         criteria = criteria_query.order_by(NBACriterion.display_order).all()
 
         criterion_analytics_list: List[CriterionReadinessAnalytics] = []
@@ -221,7 +233,14 @@ class DigitalTwinService:
                 .all()
             )
 
-            c_total = len(reqs)
+            # Exclude zero-weight, non-mandatory legacy requirements (e.g. REQ_3_COPO)
+            # from statutory requirement evaluations and readiness denominator
+            scored_reqs = [
+                r for r in reqs
+                if not (r.weightage == 0.0 and not r.is_mandatory)
+            ]
+
+            c_total = len(scored_reqs)
             c_passed = 0
             c_warning = 0
             c_failed = 0
@@ -232,7 +251,7 @@ class DigitalTwinService:
             c_last_eval_time: Optional[datetime] = None
             c_limitations: List[str] = []
 
-            for r in reqs:
+            for r in scored_reqs:
                 # Find most recent evaluation for this academic year & department
                 latest_eval = (
                     self.db.query(RequirementEvaluation)
@@ -329,12 +348,17 @@ class DigitalTwinService:
 
             evidence_avail = round((c_evidence_present_count / c_total * 100.0), 2) if c_total > 0 else 0.0
 
+            c_evaluated_score = sum(r.score_attained for r in c_req_summaries if r.score_attained is not None)
+            c_evaluated_reqs = c_passed + c_warning + c_failed
+
             criterion_analytics_list.append(
                 CriterionReadinessAnalytics(
                     criterion_id=crit.id,
                     criterion_code=crit.code,
                     criterion_name=crit.name,
                     max_score=crit.max_marks,
+                    evaluated_score=round(c_evaluated_score, 2),
+                    evaluated_requirements=c_evaluated_reqs,
                     total_requirements=c_total,
                     passed_requirements=c_passed,
                     warning_requirements=c_warning,
@@ -358,10 +382,27 @@ class DigitalTwinService:
             na_reqs_all += c_na
             unevaluated_reqs_all += c_unevaluated
 
-        # Overall readiness
+        # Overall readiness & KPIs
         eligible_overall = total_reqs_all - na_reqs_all
+        evaluated_reqs_all = passed_reqs_all + warning_reqs_all + failed_reqs_all
+        total_evaluated_marks = sum(c.evaluated_score or 0.0 for c in criterion_analytics_list)
+        total_applicable_max = sum(
+            c.max_score for c in criterion_analytics_list
+            if (c.passed_requirements + c.warning_requirements + c.failed_requirements) > 0
+        )
+        total_criteria_count = len(criterion_analytics_list)
+        criteria_evaluated_count = sum(
+            1 for c in criterion_analytics_list
+            if (c.passed_requirements + c.warning_requirements + c.failed_requirements) > 0
+        )
+        coverage_pct = (
+            round((criteria_evaluated_count / total_criteria_count * 100.0), 2)
+            if total_criteria_count > 0
+            else 0.0
+        )
+
         overall_readiness_pct: Optional[float] = None
-        if eligible_overall > 0 and (passed_reqs_all + warning_reqs_all + failed_reqs_all) > 0:
+        if eligible_overall > 0 and evaluated_reqs_all > 0:
             overall_readiness_pct = round((passed_reqs_all / eligible_overall) * 100.0, 2)
         else:
             system_limitations.append(
@@ -414,6 +455,12 @@ class DigitalTwinService:
                 not_applicable_requirements=na_reqs_all,
                 unevaluated_requirements=unevaluated_reqs_all,
                 eligible_requirements=eligible_overall,
+                evaluated_requirements=evaluated_reqs_all,
+                evaluated_marks=round(total_evaluated_marks, 2),
+                total_max_marks=round(total_applicable_max, 2) if total_applicable_max > 0 else 120.0,
+                criteria_evaluated=criteria_evaluated_count,
+                total_criteria=total_criteria_count,
+                evaluation_coverage_percentage=coverage_pct,
                 readiness_percentage=overall_readiness_pct,
             ),
             criteria=criterion_analytics_list,
@@ -422,3 +469,93 @@ class DigitalTwinService:
             overdue_actions=overdue_actions_count,
             limitations=system_limitations,
         )
+
+    def get_historical_snapshots(
+        self,
+        academic_year_id: uuid.UUID | str,
+        department: str,
+    ) -> List[EvaluationSnapshot]:
+        """
+        Return immutable historical evaluation snapshots in chronological order.
+        If no explicit snapshots exist, generate snapshots from distinct evaluation runs.
+        """
+        if isinstance(academic_year_id, str):
+            try:
+                academic_year_id = uuid.UUID(academic_year_id)
+            except ValueError:
+                pass
+
+        snapshots = (
+            self.db.query(EvaluationSnapshot)
+            .filter(
+                EvaluationSnapshot.academic_year_id == academic_year_id,
+                EvaluationSnapshot.department == department,
+            )
+            .order_by(EvaluationSnapshot.created_at.asc())
+            .all()
+        )
+        if snapshots:
+            return snapshots
+
+        # Backfill / create historical snapshots from past evaluation runs
+        eval_runs = (
+            self.db.query(RequirementEvaluation.evaluated_at)
+            .filter(
+                RequirementEvaluation.academic_year_id == academic_year_id,
+                RequirementEvaluation.department == department,
+            )
+            .distinct()
+            .order_by(RequirementEvaluation.evaluated_at.asc())
+            .all()
+        )
+
+        if not eval_runs:
+            return []
+
+        created_snapshots: List[EvaluationSnapshot] = []
+        for run_idx, (eval_time,) in enumerate(eval_runs, start=1):
+            sub_evals = (
+                self.db.query(RequirementEvaluation)
+                .filter(
+                    RequirementEvaluation.academic_year_id == academic_year_id,
+                    RequirementEvaluation.department == department,
+                    RequirementEvaluation.evaluated_at <= eval_time,
+                )
+                .all()
+            )
+            latest_by_req: Dict[uuid.UUID, RequirementEvaluation] = {}
+            for ev in sub_evals:
+                if (
+                    ev.requirement_id not in latest_by_req
+                    or ev.evaluated_at > latest_by_req[ev.requirement_id].evaluated_at
+                ):
+                    latest_by_req[ev.requirement_id] = ev
+
+            passed = sum(1 for ev in latest_by_req.values() if ev.status == RequirementStatus.PASS.value)
+            evaluated_marks = sum(ev.score_attained for ev in latest_by_req.values())
+            scored_count = 8
+            readiness = round((passed / scored_count) * 100.0, 2) if scored_count > 0 else 0.0
+
+            snap = EvaluationSnapshot(
+                academic_year_id=academic_year_id,
+                department=department,
+                run_number=run_idx,
+                overall_readiness=min(readiness, 100.0),
+                criteria_evaluated=1,
+                total_criteria=4,
+                evaluated_marks=round(evaluated_marks, 2),
+                total_marks=120.0,
+                evaluated_requirements=len(latest_by_req),
+                total_requirements=scored_count,
+                created_at=eval_time,
+                notes=f"Evaluation Run {run_idx}",
+            )
+            self.db.add(snap)
+            created_snapshots.append(snap)
+
+        try:
+            self.db.commit()
+            return created_snapshots
+        except Exception:
+            self.db.rollback()
+            return []

@@ -85,7 +85,7 @@ router = APIRouter(tags=["Curriculum, Outcomes & Assessments"])
 def create_student(
     payload: StudentCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> StudentResponse:
     normalized_usn = payload.usn.upper().strip()
     existing = db.query(Student).filter(Student.usn == normalized_usn).first()
@@ -231,7 +231,7 @@ def list_enrolments(
 def create_program_outcome(
     payload: ProgramOutcomeCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> ProgramOutcomeResponse:
     code = payload.code.upper().strip()
     existing = (
@@ -283,7 +283,7 @@ def list_program_outcomes(
 def create_pso(
     payload: ProgramSpecificOutcomeCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> ProgramSpecificOutcomeResponse:
     code = payload.code.upper().strip()
     existing = (
@@ -812,7 +812,7 @@ def list_feedback_surveys(
     subject_id: Optional[uuid.UUID] = Query(None),
     academic_year_id: Optional[uuid.UUID] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> List[FeedbackSurveyResponse]:
     query = db.query(FeedbackSurvey)
     if subject_id:

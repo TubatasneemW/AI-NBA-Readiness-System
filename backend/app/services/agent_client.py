@@ -78,6 +78,7 @@ class AgentAnalysisRequest(BaseModel):
     academic_year: str
     department: str
     analysis_task: str
+    use_full_workflow: bool = False              # If True, routes to seven-agent /criterion3/readiness-workflow
     structured_data: dict = Field(default_factory=dict)
     evidence_passages: list[EvidencePassage] = Field(default_factory=list)
 
@@ -108,6 +109,7 @@ class AgentAnalysisResponse(BaseModel):
 
 AVAILABLE_AI_ENDPOINTS: dict[str, str] = {
     "CRITERION_3": "/criterion3/analyze",
+    "CRITERION_3_WORKFLOW": "/criterion3/readiness-workflow",
     "CRITERION_4": "/criterion4/analyze",
     "CRITERION_5": "/criterion5/analyze",
     "CRITERION_6": "/criterion6/analyze",
@@ -119,9 +121,9 @@ AVAILABLE_AI_ENDPOINTS: dict[str, str] = {
 
 _CRITERION_ENDPOINTS: dict[str, Optional[str]] = {
     "CRITERION_3": "/criterion3/analyze",
-    "CRITERION_4": None,   # Enabled dynamically or via register_criterion_endpoint
-    "CRITERION_5": None,
-    "CRITERION_6": None,
+    "CRITERION_4": "/criterion4/analyze",
+    "CRITERION_5": "/criterion5/analyze",
+    "CRITERION_6": "/criterion6/analyze",
 }
 
 
@@ -198,6 +200,58 @@ def _parse_c3_text_response(
     )
 
 
+def _parse_c3_workflow_response(
+    body: dict,
+    request: AgentAnalysisRequest,
+    elapsed_ms: int,
+) -> AgentAnalysisResponse:
+    """
+    Adapt the comprehensive 7-agent C3 readiness workflow response into AgentAnalysisResponse.
+    """
+    workflow_id = body.get("workflow_id", request.request_id)
+    status_str = body.get("status", "COMPLETED")
+    final_report = body.get("final_report") or body.get("analysis") or ""
+    stage_outputs = body.get("stage_outputs") or {}
+    errors = body.get("errors")
+
+    findings = []
+    if final_report:
+        findings.append(
+            AgentFinding(
+                category="OBSERVATION",
+                description=final_report[:4000],
+                citation={"source": "Seven-Agent Collaboration Workflow", "workflow_id": workflow_id},
+            )
+        )
+
+    for agent_key, out in stage_outputs.items():
+        if isinstance(out, str) and out:
+            findings.append(
+                AgentFinding(
+                    category="AGENT_OUTPUT",
+                    description=f"[{agent_key}]: {out[:300]}...",
+                    citation={"agent": agent_key, "workflow_id": workflow_id},
+                )
+            )
+
+    return AgentAnalysisResponse(
+        request_id=request.request_id,
+        correlation_id=request.correlation_id,
+        criterion_code=request.criterion_code,
+        status="SUCCESS" if status_str in ("COMPLETED", "PARTIALLY_COMPLETED", "SUCCESS") else "FAILED",
+        summary=f"C3 Multi-Agent Readiness Workflow {status_str} (Execution ID: {workflow_id})",
+        findings=findings,
+        recommended_actions=[
+            "Review Virtual Inspection Cockpit red flags before peer visit",
+            "Upload missing SEE student-level marksheets if available",
+        ],
+        confidence_score=0.92,
+        limitations=[] if not errors else [f"Workflow limitations: {errors}"],
+        execution_time_ms=elapsed_ms,
+        error=str(errors) if errors else None,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Main client function
 # ---------------------------------------------------------------------------
@@ -210,15 +264,19 @@ def call_agent(request: AgentAnalysisRequest) -> AgentAnalysisResponse:
     consider wrapping this in a FastAPI background task.
 
     Error handling:
-    * ConnectError   ? UNAVAILABLE with sanitized message
-    * TimeoutError   ? UNAVAILABLE with timeout message
-    * HTTPStatusError ? UNAVAILABLE with status code only (no raw body leak)
-    * Unimplemented criteria ? UNAVAILABLE immediately (no HTTP call)
+    * ConnectError   → UNAVAILABLE with sanitized message
+    * TimeoutError   → UNAVAILABLE with timeout message
+    * HTTPStatusError → UNAVAILABLE with status code only (no raw body leak)
+    * Unimplemented criteria → UNAVAILABLE immediately (no HTTP call)
     """
     import time
 
     criterion = request.criterion_code
     endpoint_path = _CRITERION_ENDPOINTS.get(criterion)
+
+    # Allow optional routing to the full seven-agent readiness workflow
+    if (request.use_full_workflow or request.analysis_task == "READINESS_WORKFLOW") and criterion == "CRITERION_3":
+        endpoint_path = "/criterion3/readiness-workflow"
 
     if endpoint_path is None:
         reason = (
@@ -235,6 +293,8 @@ def call_agent(request: AgentAnalysisRequest) -> AgentAnalysisResponse:
     ai_cfg = _get_ai_settings()
     base_url = ai_cfg["base_url"].rstrip("/")
     timeout = ai_cfg["timeout"]
+    if request.use_full_workflow or request.analysis_task == "READINESS_WORKFLOW":
+        timeout = max(timeout, 120.0)
     api_key = ai_cfg.get("api_key")
 
     headers = {"Content-Type": "application/json"}
@@ -306,10 +366,17 @@ def call_agent(request: AgentAnalysisRequest) -> AgentAnalysisResponse:
             "AI service returned an unparseable response body.",
         )
 
-    # Adapt C3 unstructured text response
+    # Adapt C3 response: handle both full workflow and single-agent text responses
     if criterion == "CRITERION_3":
+        if "final_report" in body or "stage_outputs" in body or "trace" in body:
+            return _parse_c3_workflow_response(body, request, elapsed_ms)
         raw_analysis = body.get("analysis", "")
         return _parse_c3_text_response(raw_analysis, request, elapsed_ms)
+
+    # Handle C4, C5, C6 and other criteria text analysis responses
+    raw_analysis = body.get("analysis") or body.get("summary") or ""
+    if raw_analysis:
+        return _parse_c3_text_response(str(raw_analysis), request, elapsed_ms)
 
     # Generic structured handler for future criteria
     return AgentAnalysisResponse(

@@ -41,9 +41,8 @@ def seed_database(db: Optional[Session] = None) -> None:
         should_close = True
 
     try:
-        # 1. Ensure system roles exist
+        # 1. Ensure system roles exist (Operational: HOD and FACULTY)
         roles_to_seed = [
-            (UserRoleName.ADMIN.value, "System Administrator with full management access"),
             (UserRoleName.HOD.value, "Head of Department with approval and assignment permissions"),
             (UserRoleName.FACULTY.value, "Academic Faculty Member with subject and course-outcome duties"),
         ]
@@ -58,27 +57,7 @@ def seed_database(db: Optional[Session] = None) -> None:
                 logger.info("Created system role: %s", role_name)
             roles_dict[role_name] = role
 
-        # 2. Seed Initial Admin Account
-        admin_email = settings.INITIAL_ADMIN_EMAIL.lower().strip()
-        existing_admin = db.query(User).filter(User.email == admin_email).first()
-        if existing_admin:
-            logger.info("Admin account '%s' already exists. Skipping creation.", admin_email)
-        else:
-            if not settings.INITIAL_ADMIN_PASSWORD:
-                raise ValueError(
-                    "INITIAL_ADMIN_PASSWORD environment variable is required to create the initial admin account."
-                )
-            admin_user = User(
-                email=admin_email,
-                hashed_password=get_password_hash(settings.INITIAL_ADMIN_PASSWORD),
-                status=UserAccountStatus.ACTIVE.value,
-            )
-            admin_user.roles.append(roles_dict[UserRoleName.ADMIN.value])
-            db.add(admin_user)
-            db.flush()
-            logger.info("Created initial admin account: %s", admin_email)
-
-        # 3. Seed Initial HOD Account (with HOD + FACULTY roles)
+        # 2. Seed Initial HOD Account (with HOD + FACULTY roles)
         hod_email = settings.INITIAL_HOD_EMAIL.lower().strip()
         existing_hod = db.query(User).filter(User.email == hod_email).first()
         if existing_hod:
@@ -113,6 +92,30 @@ def seed_database(db: Optional[Session] = None) -> None:
                 "Created initial HOD account '%s' with HOD + FACULTY roles and profile.",
                 hod_email,
             )
+
+        # 3. Seed Initial Faculty Account
+        faculty_email = "faculty.aiml@college.edu"
+        existing_faculty = db.query(User).filter(User.email == faculty_email).first()
+        if not existing_faculty:
+            fac_user = User(
+                email=faculty_email,
+                hashed_password=get_password_hash("Password@123"),
+                status=UserAccountStatus.ACTIVE.value,
+            )
+            fac_user.roles.append(roles_dict[UserRoleName.FACULTY.value])
+            db.add(fac_user)
+            db.flush()
+
+            fac_profile = FacultyProfile(
+                user_id=fac_user.id,
+                faculty_id="FAC-AIML-002",
+                full_name="Dr. Suresh Kumar",
+                designation="Associate Professor",
+                department="Department of Artificial Intelligence & Machine Learning",
+            )
+            db.add(fac_profile)
+            db.flush()
+            logger.info("Created initial Faculty account '%s'.", faculty_email)
 
         # 4. Seed Initial Academic Year if none exists
         default_year_name = "2026-27"

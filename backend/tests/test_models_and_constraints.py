@@ -195,25 +195,30 @@ class TestSeedIdempotency:
     """Verify that running the seed command multiple times is safe and idempotent."""
 
     def test_seed_database_is_idempotent(self, db_session: Session) -> None:
-        admin_before = db_session.query(User).filter(User.email == "admin@example.com").first()
+        from app.core.config import get_settings
+        settings = get_settings()
+        admin_email = settings.INITIAL_ADMIN_EMAIL
+        hod_email = settings.INITIAL_HOD_EMAIL
+
+        admin_before = db_session.query(User).filter(User.email == admin_email).first()
         admin_pw_before = admin_before.hashed_password
 
-        hod_before = db_session.query(User).filter(User.email == "hod@example.com").first()
+        hod_before = db_session.query(User).filter(User.email == hod_email).first()
         hod_roles_before = [r.name for r in hod_before.roles]
 
         # Run seed a second and third time
         seed_database(db_session)
         seed_database(db_session)
 
-        admin_after = db_session.query(User).filter(User.email == "admin@example.com").first()
+        admin_after = db_session.query(User).filter(User.email == admin_email).first()
         assert admin_after.hashed_password == admin_pw_before  # Password not reset
 
-        hod_after = db_session.query(User).filter(User.email == "hod@example.com").first()
+        hod_after = db_session.query(User).filter(User.email == hod_email).first()
         assert [r.name for r in hod_after.roles] == hod_roles_before  # Roles preserved
 
         # Ensure no duplicates created
-        total_admins = db_session.query(User).filter(User.email == "admin@example.com").count()
+        total_admins = db_session.query(User).filter(User.email == admin_email).count()
         assert total_admins == 1
 
-        total_hods = db_session.query(User).filter(User.email == "hod@example.com").count()
+        total_hods = db_session.query(User).filter(User.email == hod_email).count()
         assert total_hods == 1

@@ -1,0 +1,58 @@
+export const NBA_CONSTANTS = {
+  INSTITUTION_NAME: "Engineering Accreditation Portal",
+  DEFAULT_DEPARTMENT: "Artificial Intelligence and Machine Learning (AIML)",
+  DEFAULT_DEPARTMENT_CODE: "AIML",
+  DEFAULT_ACADEMIC_YEAR: "2026-2027",
+  DEFAULT_ACADEMIC_YEAR_ID: "00000000-0000-0000-0000-000000000001",
+  
+  MAX_MARKS: {
+    CRITERION_3: 120,
+    CRITERION_4: 150,
+    CRITERION_5: 200,
+    CRITERION_6: 80,
+    TOTAL: 550,
+  },
+
+  CRITERIA_METADATA: {
+    C3: {
+      code: "CRITERION_3",
+      shortCode: "C3",
+      title: "Teaching-Learning and Assessment",
+      name: "Course Outcomes & Program Outcomes",
+      maxMarks: 120,
+      path: "/criteria/c3",
+      description: "Continuous assessment, SEE evaluation, rubrics, direct & indirect Course Outcome (CO) and Program Outcome (PO/PSO) attainment.",
+      status: "Active (Deterministic Evaluation Ready)",
+    },
+    C4: {
+      code: "CRITERION_4",
+      shortCode: "C4",
+      title: "Students' Performance",
+      name: "Students' Performance",
+      maxMarks: 150,
+      path: "/criteria/c4",
+      description: "Enrolment ratio (20), success rate without backlogs & in stipulated period (40), academic performance in 3rd & 2nd year (30), placement & higher studies (40), and professional activities (20).",
+      status: "Active (Deterministic Evaluation Ready)",
+    },
+    C5: {
+      code: "CRITERION_5",
+      shortCode: "C5",
+      title: "Faculty Information & Contributions",
+      name: "Faculty Information and Contributions",
+      maxMarks: 200,
+      path: "/criteria/c5",
+      description: "Student-Faculty Ratio (20), Cadre Proportion (20), Qualification (25), Retention (25), Innovations in Teaching/Learning (20), FDP (15), R&D (30), FPADS (30), and Visiting Faculty (10).",
+      status: "Active (Deterministic Evaluation Ready)",
+    },
+    C6: {
+      code: "CRITERION_6",
+      shortCode: "C6",
+      title: "Facilities & Technical Support",
+      name: "Facilities and Technical Support",
+      maxMarks: 80,
+      path: "/criteria/c6",
+      description: "Adequate laboratories and technical staff (30), additional facilities (25), maintenance & ambience (10), project laboratory (5), and safety measures in laboratories (10).",
+      status: "Active (Deterministic Evaluation Ready)",
+    },
+  },
+} as const;

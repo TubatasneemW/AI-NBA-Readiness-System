@@ -160,7 +160,7 @@ Provide actionable, factual recommendations for evidence collection and audit pr
 
 
 # ============================================================
-# CRITERION 6 FACULTY CONTRIBUTIONS ANALYSIS
+# CRITERION 5/6 FACULTY CONTRIBUTIONS ANALYSIS
 # ============================================================
 
 def analyze_faculty_contributions(
@@ -281,6 +281,127 @@ SECTION 5
 Evidence Verification Audit and Recommendations
 Report overall verified contributions vs pending verification.
 Provide actionable, factual recommendations for retrieving proof documents (DOIs, sanction letters, patent certificates).
+"""
+
+    return call_model(
+        prompt=prompt,
+        max_output_tokens=3000,
+        model="openai/gpt-oss-20b",
+        reasoning_effort="low",
+        mock_response=mock_response
+    )
+
+
+# ============================================================
+# CRITERION 6 FACILITIES & TECHNICAL SUPPORT ANALYSIS (Tier-II 2025)
+# ============================================================
+
+def analyze_facilities_and_technical_support(
+    data: Optional[Dict[str, Any]] = None,
+    mock_response: Optional[str] = None
+) -> str:
+    """
+    Analyze verified laboratory, equipment, maintenance, project lab,
+    and safety measures data for NBA Criterion 6 (Facilities and Technical Support - 80 marks).
+
+    Python organizes verified counts and checks data completeness.
+    Groq is used solely to explain, contextualize, and organize verified findings.
+    """
+    if data is None:
+        data = {}
+
+    labs = data.get("laboratories", [])
+    add_fac = data.get("additional_facilities", [])
+    maint = data.get("maintenance_records", [])
+    proj_labs = data.get("project_lab_records", [])
+    safety = data.get("safety_records", [])
+    equip = data.get("equipment_assets", [])
+    staff = data.get("technical_staff", [])
+
+    total_labs = len(labs) if labs else int(data.get("total_laboratories", 0))
+    total_equip = len(equip) if equip else int(data.get("total_equipment_assets", 0))
+    total_staff = len(staff) if staff else int(data.get("total_technical_staff", 0))
+
+    missing_indicators = []
+    if total_labs == 0:
+        missing_indicators.append("Laboratory infrastructure records not provided")
+    if not staff:
+        missing_indicators.append("Technical supporting staff records not provided")
+    if not maint:
+        missing_indicators.append("Equipment maintenance and calibration logs not provided")
+    if not safety:
+        missing_indicators.append("Laboratory safety audit and fire inspection records not provided")
+
+    verified_summary = {
+        "department": data.get("department", "Not specified"),
+        "total_laboratories": total_labs,
+        "total_equipment_assets": total_equip,
+        "total_technical_staff": total_staff,
+        "additional_facilities_count": len(add_fac),
+        "maintenance_records_count": len(maint),
+        "project_lab_records_count": len(proj_labs),
+        "safety_records_count": len(safety),
+        "laboratories_detail": labs[:8] if isinstance(labs, list) else [],
+        "technical_staff_detail": staff[:8] if isinstance(staff, list) else [],
+        "missing_indicators": missing_indicators,
+    }
+
+    prompt = f"""
+You are the Facilities and Technical Support Analysis Agent in an
+AI-Driven NBA Accreditation Readiness System.
+
+Your responsibility is to analyze VERIFIED facilities, laboratories, equipment,
+maintenance, and safety information for NBA Criterion 6 (Facilities & Technical Support, 80 Marks).
+
+All metrics and record counts have been compiled deterministically by Python.
+Python is the sole source of truth for all counts.
+
+==================================================
+STRICT DATA INTEGRITY & AUDIT RULES
+==================================================
+
+1. Use ONLY the verified summary and indicators supplied below.
+2. DO NOT invent:
+   - laboratory names, room numbers, or floor areas
+   - equipment specifications, makes, models, or costs
+   - technician names, qualifications, or service logs
+   - safety certificates, AMC contracts, or inspection dates
+   - unofficial marks or compliance determinations
+3. Clearly distinguish between verified physical evidence and missing logs.
+4. If safety measures or maintenance registers are absent, state them as missing.
+
+==================================================
+VERIFIED FACILITIES INFORMATION (CRITERION 6)
+==================================================
+
+{verified_summary}
+
+==================================================
+OUTPUT FORMAT
+==================================================
+
+Return EXACTLY these five sections:
+
+SECTION 1
+Classrooms, Laboratories and Technical Staff Support
+Report total laboratories and technical staff numbers. Evaluate staff adequacy and qualifications.
+
+SECTION 2
+Additional Facilities and Special Computing Infrastructure
+Report available facilities for self-learning, computing, and curriculum enrichment.
+
+SECTION 3
+Maintenance, Calibration, and Service Management
+Report status of equipment maintenance records, AMC agreements, and breakdown handling.
+
+SECTION 4
+Project Laboratory and Student Innovation Environment
+Report availability of dedicated project laboratories and student fabrication/research support.
+
+SECTION 5
+Safety Measures and Audit Recommendations
+Report status of fire safety, first aid, electrical grounding, hazard signage, and emergency exits.
+Provide actionable, factual recommendations for inspection preparation.
 """
 
     return call_model(

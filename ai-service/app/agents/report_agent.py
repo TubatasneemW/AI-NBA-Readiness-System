@@ -26,6 +26,7 @@ def generate_inspection_report(
     department_data: Optional[Dict[str, Any]] = None,
     coordinator_summary: Optional[str] = None,
     compliance_analysis: Optional[str] = None,
+    inspection_analysis: Optional[str] = None,
     mock_response: Optional[str] = None
 ) -> str:
     """
@@ -35,6 +36,7 @@ def generate_inspection_report(
         department_data: Dictionary containing verified Criteria 3, 4, 5, and 6 datasets.
         coordinator_summary: Optional summary text from the Coordinator Agent.
         compliance_analysis: Optional gap analysis from the Compliance Agent.
+        inspection_analysis: Optional Virtual Inspection Cockpit findings.
         mock_response: Optional mock string for offline unit testing.
 
     Returns:
@@ -157,6 +159,9 @@ Supporting Coordinator Summary:
 
 Supporting Compliance Analysis:
 {compliance_analysis or "Gap analysis metrics supplied in dossier above."}
+
+Supporting Inspection Audit Findings:
+{inspection_analysis or "Verification ratios and audit checks supplied in dossier above."}
 
 ==================================================
 OUTPUT FORMAT

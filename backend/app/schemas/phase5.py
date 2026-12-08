@@ -40,6 +40,8 @@ class CriterionReadinessAnalytics(BaseModel):
     criterion_code: str
     criterion_name: str
     max_score: float
+    evaluated_score: Optional[float] = 0.0
+    evaluated_requirements: int = 0
     total_requirements: int = 0
     passed_requirements: int = 0
     warning_requirements: int = 0
@@ -63,6 +65,12 @@ class OverallReadiness(BaseModel):
     not_applicable_requirements: int = 0
     unevaluated_requirements: int = 0
     eligible_requirements: int = 0
+    evaluated_requirements: int = 0
+    evaluated_marks: Optional[float] = 0.0
+    total_max_marks: Optional[float] = 0.0
+    criteria_evaluated: int = 0
+    total_criteria: int = 0
+    evaluation_coverage_percentage: Optional[float] = None
     readiness_percentage: Optional[float] = None
     readiness_formula: str = (
         "readiness_percentage = (passed_requirements / (total_requirements - not_applicable_requirements)) * 100"
@@ -72,6 +80,25 @@ class OverallReadiness(BaseModel):
         "Internal readiness indicator based on deterministic evaluations. "
         "Not an official NBA accreditation score. Official NBA accreditation requires formal evaluation and committee decision."
     )
+
+
+class EvaluationSnapshotOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    academic_year_id: uuid.UUID
+    department: str
+    run_number: int
+    overall_readiness: float
+    criteria_evaluated: int
+    total_criteria: int
+    evaluated_marks: float
+    total_marks: float
+    evaluated_requirements: int
+    total_requirements: int
+    created_at: datetime
+    notes: Optional[str] = None
+    snapshot_data: Optional[Dict[str, Any]] = None
 
 
 class DataCompletenessSummary(BaseModel):

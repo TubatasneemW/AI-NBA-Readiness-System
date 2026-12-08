@@ -41,6 +41,8 @@ ALLOWED_MIME_TYPES = {
     "application/pdf",
     "image/png",
     "image/jpeg",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.ms-excel",
 }
 
 # Magic byte signatures for each allowed type
@@ -48,6 +50,8 @@ _MAGIC_BYTES: list[tuple[bytes, str]] = [
     (b"%PDF", "application/pdf"),
     (b"\x89PNG\r\n\x1a\n", "image/png"),
     (b"\xff\xd8\xff", "image/jpeg"),
+    (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", "application/vnd.ms-excel"),
+    (b"PK\x03\x04", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
 ]
 
 MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024  # 25 MB default

@@ -3,13 +3,13 @@ AI-NBA Readiness System — Backend
 app/db/seed_phase4.py
 
 Idempotent seed data for NBA Criteria and Requirements (Phase 4).
-Aligned with NBA Manual for UG Engineering Tier I — 2026 Edition.
-
-Criteria Overview:
-  Criterion 3: Course Outcomes and Program Outcomes (120 marks)
-  Criterion 4: Students' Performance (120 marks)
-  Criterion 5: Faculty Information (100 marks)
-  Criterion 6: Faculty Contributions (120 marks)
+Strictly aligned with NBA Manual for UG Engineering Tier II — January 2025 Edition
+and research specifications in docs/research/:
+  Criterion 3: Course Outcomes & Program Outcomes (120 marks)
+  Criterion 4: Students' Performance (150 marks)
+  Criterion 5: Faculty Information and Contributions (200 marks)
+  Criterion 6: Facilities and Technical Support (80 marks)
+Total Statutory Scope: 550 marks.
 
 Usage:
     python -m app.db.seed_phase4
@@ -30,21 +30,22 @@ from app.db.session import SessionLocal
 from app.models.phase4 import NBACriterion, NBARequirement
 
 # ---------------------------------------------------------------------------
-# Seed data — aligned with NBA UG Engineering Tier I 2026 Edition
+# Seed data — strictly aligned with NBA UG Engineering Tier II January 2025
 # ---------------------------------------------------------------------------
 
 CRITERIA_SEED: list[dict[str, Any]] = [
     {
         "code": "CRITERION_3",
-        "name": "Outcome-Based Assessment",
+        "name": "Course Outcomes and Program Outcomes",
         "description": "Criterion 3 covers Continuous Assessment, SEE question paper evaluation, laboratory/workshop conduct, internships, projects, SDGs, and CO/PO/PSO attainment.",
         "max_marks": 120.0,
+        "guideline_version": "NBA-UG-TIER-II-2025",
         "display_order": 3,
         "requirements": [
             {
                 "code": "REQ_3_1",
                 "title": "Continuous Assessment (3.1)",
-                "description": "Continuous Assessment scheme documentation and implementation.",
+                "description": "Continuous Assessment scheme documentation, rubrics, and implementation.",
                 "weightage": 10.0,
                 "is_mandatory": True,
                 "evaluation_rule_key": "criterion3.co_definition_completeness",
@@ -101,296 +102,236 @@ CRITERIA_SEED: list[dict[str, Any]] = [
                 "description": "Measurement and analysis of Course Outcome attainment using direct and indirect tools.",
                 "weightage": 25.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion3.co_attainment_tools",
+                "evaluation_rule_key": "criterion3.co_attainment_t2",
                 "display_order": 7,
             },
             {
                 "code": "REQ_3_8",
                 "title": "Program Outcome and PSO Attainment (3.8)",
-                "description": "Measurement and analysis of Program Outcome and PSO attainment.",
+                "description": "Measurement and analysis of Program Outcome and PSO attainment via matrix mappings.",
                 "weightage": 25.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion3.po_pso_attainment",
+                "evaluation_rule_key": "criterion3.po_pso_attainment_t2",
                 "display_order": 8,
-            },
-            {
-                "code": "REQ_3_COPO",
-                "title": "CO-PO Mapping Completeness (Legacy)",
-                "description": "Legacy requirement for CO-PO mapping completeness verification.",
-                "weightage": 0.0,
-                "is_mandatory": False,
-                "evaluation_rule_key": "criterion3.copo_mapping_completeness",
-                "display_order": 9,
             },
         ],
     },
     {
         "code": "CRITERION_4",
         "name": "Students' Performance",
-        "description": "Criterion 4 covers enrolment ratio, success rate without backlogs, academic performance index, placement, and professional activities.",
-        "max_marks": 120.0,
+        "description": "Criterion 4 covers enrolment ratio (20), success rate without backlogs & in stipulated period (40), academic performance in 3rd & 2nd year (30), placement & higher studies (40), and professional activities (20).",
+        "max_marks": 150.0,
+        "guideline_version": "NBA-UG-TIER-II-2025",
         "display_order": 4,
         "requirements": [
             {
                 "code": "REQ_4_1",
                 "title": "Enrolment Ratio (4.1)",
-                "description": "Average enrolment ratio over three years relative to sanctioned intake.",
+                "description": "Average enrolment ratio over three years (CAY, CAYm1, CAYm2) relative to approved intake.",
                 "weightage": 20.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion4.enrolment_ratio",
+                "evaluation_rule_key": "criterion4.enrolment_ratio_t2",
                 "display_order": 1,
             },
             {
-                "code": "REQ_4_2",
-                "title": "Success Rate without Backlogs (4.2)",
-                "description": "Success rate of students completing without backlogs averaged over three batches.",
-                "weightage": 15.0,
+                "code": "REQ_4_2_1",
+                "title": "Success Rate without Backlogs (4.2.1)",
+                "description": "Success index of students completing the degree without backlogs in the entry batch over three batches.",
+                "weightage": 25.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion4.success_rate",
+                "evaluation_rule_key": "criterion4.success_rate_no_backlogs_t2",
                 "display_order": 2,
             },
             {
-                "code": "REQ_4_3",
-                "title": "Academic Performance (First Year) (4.3)",
-                "description": "Academic Performance Index for first-year students.",
-                "weightage": 10.0,
+                "code": "REQ_4_2_2",
+                "title": "Success Rate in Stipulated Period (4.2.2)",
+                "description": "Success index of students completing the degree within stipulated duration (including with backlogs).",
+                "weightage": 15.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion4.first_year_api",
+                "evaluation_rule_key": "criterion4.success_rate_stipulated_t2",
                 "display_order": 3,
             },
             {
-                "code": "REQ_4_4",
-                "title": "Academic Performance (Second Year) (4.4)",
-                "description": "Academic Performance Index for second-year students.",
-                "weightage": 10.0,
+                "code": "REQ_4_3",
+                "title": "Academic Performance in Third Year (4.3)",
+                "description": "Academic Performance Index (API) for third-year students (1.5 × Mean API over 3 years).",
+                "weightage": 15.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion4.second_year_api",
+                "evaluation_rule_key": "criterion4.third_year_api_t2",
                 "display_order": 4,
             },
             {
-                "code": "REQ_4_5",
-                "title": "Academic Performance (Third Year) (4.5)",
-                "description": "Academic Performance Index for third-year students.",
-                "weightage": 10.0,
+                "code": "REQ_4_4",
+                "title": "Academic Performance in Second Year (4.4)",
+                "description": "Academic Performance Index (API) for second-year students (1.5 × Mean API over 3 years).",
+                "weightage": 15.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion4.third_year_api",
+                "evaluation_rule_key": "criterion4.second_year_api_t2",
                 "display_order": 5,
             },
             {
-                "code": "REQ_4_6",
-                "title": "Placement and Higher Studies (4.6)",
-                "description": "Placement, higher studies, and entrepreneurship outcomes over three years.",
-                "weightage": 30.0,
+                "code": "REQ_4_5",
+                "title": "Placement, Higher Studies & Entrepreneurship (4.5)",
+                "description": "Assessment Points = 40 × Mean((x + y + z) / N) with overlap checking for placed, higher studies, and entrepreneurs.",
+                "weightage": 40.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion4.placement_higher_studies",
+                "evaluation_rule_key": "criterion4.placement_outcomes_t2",
                 "display_order": 6,
             },
             {
-                "code": "REQ_4_7",
-                "title": "Professional Activities (4.7)",
-                "description": "Professional societies, student participation in events, technical publications.",
-                "weightage": 25.0,
+                "code": "REQ_4_6",
+                "title": "Professional Activities (4.6)",
+                "description": "Professional societies/chapters (5), technical publications (5), and inter-institutional student participation (10).",
+                "weightage": 20.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion4.professional_activities",
+                "evaluation_rule_key": "criterion4.professional_activities_t2",
                 "display_order": 7,
             },
         ],
     },
     {
         "code": "CRITERION_5",
-        "name": "Faculty Information",
-        "description": "Criterion 5 covers student-faculty ratio, faculty qualifications, cadre proportion, visiting faculty, and retention.",
-        "max_marks": 100.0,
+        "name": "Faculty Information and Contributions",
+        "description": "Criterion 5 covers SFR (20), Cadre (20), Qualification (25), Retention (25), Innovations in Teaching (20), FDP (15), R&D (30), FPADS (30), and Visiting Faculty (10).",
+        "max_marks": 200.0,
+        "guideline_version": "NBA-UG-TIER-II-2025",
         "display_order": 5,
         "requirements": [
             {
                 "code": "REQ_5_1",
                 "title": "Student-Faculty Ratio (5.1)",
-                "description": "Average Student-to-Faculty Ratio over three years.",
-                "weightage": 30.0,
+                "description": "Average SFR across three years mapped to NBA Tier-II scoring bands (<=15:1=20, <=17:1=18, ..., >25:1=0).",
+                "weightage": 20.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion5.student_faculty_ratio",
+                "evaluation_rule_key": "criterion5.sfr_t2",
                 "display_order": 1,
             },
             {
                 "code": "REQ_5_2",
-                "title": "Faculty Qualification Index (5.2)",
-                "description": "Faculty Qualification Index based on PhD and MTech/ME qualifications.",
-                "weightage": 25.0,
+                "title": "Faculty Cadre Proportion (5.2)",
+                "description": "Cadre proportion [AF1/RF1 + (AF2×0.6)/RF2 + (AF3×0.4)/RF3] × 10. Zero marks if AF1=0 and AF2=0.",
+                "weightage": 20.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion5.faculty_qualification_index",
+                "evaluation_rule_key": "criterion5.cadre_proportion_t2",
                 "display_order": 2,
             },
             {
                 "code": "REQ_5_3",
-                "title": "Faculty Cadre Proportion (5.3)",
-                "description": "Proportion of Professors, Associate Professors, and Assistant Professors relative to required faculty.",
+                "title": "Faculty Qualification (5.3)",
+                "description": "Faculty qualification score FQ = 2.5 × [(10X + 4Y) / F] where X=PhD, Y=M.Tech, F=S/20.",
                 "weightage": 25.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion5.faculty_cadre_proportion",
+                "evaluation_rule_key": "criterion5.qualification_t2",
                 "display_order": 3,
             },
             {
                 "code": "REQ_5_4",
-                "title": "Visiting/Adjunct/Emeritus Faculty (5.4)",
-                "description": "Provision and utilisation of visiting/adjunct/emeritus faculty.",
-                "weightage": 10.0,
+                "title": "Faculty Retention (5.4)",
+                "description": "Retention rate of faculty members from base year CAYm2 (>=90%=25, >=75%=20, >=60%=15, >=50%=10, <50%=0).",
+                "weightage": 25.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion5.visiting_faculty",
+                "evaluation_rule_key": "criterion5.retention_t2",
                 "display_order": 4,
             },
             {
                 "code": "REQ_5_5",
-                "title": "Faculty Retention (5.5)",
-                "description": "Retention rate of faculty members over a four-year period.",
+                "title": "Innovations in Teaching and Learning (5.5)",
+                "description": "Qualitative assessment: Web availability (4), peer review (4), reproducible (2), and pedagogy/critique (10).",
+                "weightage": 20.0,
+                "is_mandatory": True,
+                "evaluation_rule_key": "criterion5.innovations_t2",
+                "display_order": 5,
+            },
+            {
+                "code": "REQ_5_6",
+                "title": "Faculty Participation in FDP/Training/STTP (5.6)",
+                "description": "Annual score = (3 × Sum) / (0.5 × RF); 3-year average capped at 15 marks.",
+                "weightage": 15.0,
+                "is_mandatory": True,
+                "evaluation_rule_key": "criterion5.fdp_t2",
+                "display_order": 6,
+            },
+            {
+                "code": "REQ_5_7",
+                "title": "Research and Development (5.7)",
+                "description": "Academic research (10: pub 6 + PhD 4), Sponsored research (5), Dev activities (10), and Consultancy (5).",
+                "weightage": 30.0,
+                "is_mandatory": True,
+                "evaluation_rule_key": "criterion5.rnd_t2",
+                "display_order": 7,
+            },
+            {
+                "code": "REQ_5_8",
+                "title": "Faculty Appraisal & Development System (FPADS) (5.8)",
+                "description": "Defined appraisal system for all assessment years (10) and its implementation/effectiveness (20).",
+                "weightage": 30.0,
+                "is_mandatory": True,
+                "evaluation_rule_key": "criterion5.fpads_t2",
+                "display_order": 8,
+            },
+            {
+                "code": "REQ_5_9",
+                "title": "Visiting / Adjunct / Emeritus Faculty (5.9)",
+                "description": "Provision of visiting/adjunct faculty (1) and minimum 50 interaction hours per year (9 marks over 3 years).",
                 "weightage": 10.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion5.faculty_retention",
-                "display_order": 5,
+                "evaluation_rule_key": "criterion5.visiting_faculty_t2",
+                "display_order": 9,
             },
         ],
     },
     {
         "code": "CRITERION_6",
-        "name": "Faculty Contributions",
-        "description": "Criterion 6 covers professional development, research and development, consultancy, and funded projects.",
-        "max_marks": 120.0,
+        "name": "Facilities and Technical Support",
+        "description": "Criterion 6 covers adequate laboratories and technical staff (30), additional facilities (25), maintenance & ambience (10), project laboratory (5), and safety measures in laboratories (10).",
+        "max_marks": 80.0,
+        "guideline_version": "NBA-UG-TIER-II-2025",
         "display_order": 6,
         "requirements": [
             {
-                "code": "REQ_6_1_1",
-                "title": "Professional Society Memberships (6.1.1)",
-                "description": "Faculty membership in national/international professional bodies.",
-                "weightage": 5.0,
+                "code": "REQ_6_1",
+                "title": "Laboratories, Equipment & Technical Manpower (6.1)",
+                "description": "Adequacy & utilization for curriculum (20), adequate technical staff (5), and qualified technical staff (5).",
+                "weightage": 30.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.professional_memberships",
+                "evaluation_rule_key": "criterion6.labs_and_staff_t2",
                 "display_order": 1,
             },
             {
-                "code": "REQ_6_1_2_1",
-                "title": "Resource Persons Invited (6.1.2.1)",
-                "description": "Average number of resource persons invited per year.",
-                "weightage": 5.0,
+                "code": "REQ_6_2",
+                "title": "Additional Facilities for Enhanced Learning (6.2)",
+                "description": "Availability & relevance of additional facilities (10), utilization & effectiveness (10), and PO/PSO linkage (5).",
+                "weightage": 25.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.resource_persons",
+                "evaluation_rule_key": "criterion6.additional_facilities_t2",
                 "display_order": 2,
             },
             {
-                "code": "REQ_6_1_2_2",
-                "title": "FDP/STTP Participation (6.1.2.2)",
-                "description": "Faculty participation in FDPs and STTPs.",
-                "weightage": 5.0,
+                "code": "REQ_6_3",
+                "title": "Laboratory Maintenance and Campus Ambience (6.3)",
+                "description": "Preventive/corrective maintenance schedules, repair work orders, calibration logs, and physical ambience.",
+                "weightage": 10.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.fdp_participation",
+                "evaluation_rule_key": "criterion6.maintenance_ambience_t2",
                 "display_order": 3,
             },
             {
-                "code": "REQ_6_1_3",
-                "title": "MOOCs Developed (6.1.3)",
-                "description": "Number of MOOC courses developed by faculty.",
-                "weightage": 7.0,
+                "code": "REQ_6_4",
+                "title": "Project Laboratory Facilities & Utilization (6.4)",
+                "description": "Project laboratory infrastructure, student team access, prototype fabrication, and project testing resources.",
+                "weightage": 5.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.mooc_development",
+                "evaluation_rule_key": "criterion6.project_lab_t2",
                 "display_order": 4,
             },
             {
-                "code": "REQ_6_1_4",
-                "title": "MOOC Certification by Students (6.1.4)",
-                "description": "Percentage of students completing MOOC certifications.",
-                "weightage": 8.0,
+                "code": "REQ_6_5",
+                "title": "Safety Measures in Laboratories (6.5)",
+                "description": "Fire extinguishers, first aid, emergency signage, hazard SOPs, electrical safety, and inspection checklists.",
+                "weightage": 10.0,
                 "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.mooc_certification",
+                "evaluation_rule_key": "criterion6.safety_measures_t2",
                 "display_order": 5,
-            },
-            {
-                "code": "REQ_6_1_5",
-                "title": "FDPs/STTPs Organized (6.1.5)",
-                "description": "Number of FDPs/STTPs organized by the department.",
-                "weightage": 10.0,
-                "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.fdp_organized",
-                "display_order": 6,
-            },
-            {
-                "code": "REQ_6_1_6",
-                "title": "Student Innovation Support (6.1.6)",
-                "description": "Student participation in innovation, entrepreneurship, and startup activities.",
-                "weightage": 10.0,
-                "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.student_innovation_support",
-                "display_order": 7,
-            },
-            {
-                "code": "REQ_6_1_7",
-                "title": "Industry Training for Students (6.1.7)",
-                "description": "Percentage of students undergoing industry training.",
-                "weightage": 10.0,
-                "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.industry_training",
-                "display_order": 8,
-            },
-            {
-                "code": "REQ_6_2_1",
-                "title": "Research Publications (6.2.1)",
-                "description": "Research publications by faculty in indexed journals.",
-                "weightage": 10.0,
-                "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.research_publications",
-                "display_order": 9,
-            },
-            {
-                "code": "REQ_6_2_2",
-                "title": "PhD Students Guided (6.2.2)",
-                "description": "Number of PhD students enrolled and graduated under faculty supervision.",
-                "weightage": 5.0,
-                "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.phd_students",
-                "display_order": 10,
-            },
-            {
-                "code": "REQ_6_2_3",
-                "title": "Patents and Prototypes (6.2.3)",
-                "description": "Patents granted/published and working models/prototypes developed.",
-                "weightage": 10.0,
-                "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.development_activities",
-                "display_order": 11,
-            },
-            {
-                "code": "REQ_6_2_4",
-                "title": "Sponsored Research Projects (6.2.4)",
-                "description": "Funded sponsored research projects and total grant amount.",
-                "weightage": 15.0,
-                "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.sponsored_research",
-                "display_order": 12,
-            },
-            {
-                "code": "REQ_6_2_5",
-                "title": "Consultancy Projects (6.2.5)",
-                "description": "Consultancy work and revenue generated.",
-                "weightage": 15.0,
-                "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.consultancy_work",
-                "display_order": 13,
-            },
-            {
-                "code": "REQ_6_2_6",
-                "title": "Institutional Seed Money (6.2.6)",
-                "description": "Seed money received and utilized for research and innovation.",
-                "weightage": 5.0,
-                "is_mandatory": True,
-                "evaluation_rule_key": "criterion6.seed_money",
-                "display_order": 14,
-            },
-            {
-                "code": "REQ_6_1",
-                "title": "Laboratory Facility Availability (Legacy)",
-                "description": "Legacy placeholder for laboratory facilities. Criterion 6 in NBA 2026 is Faculty Contributions.",
-                "weightage": 0.0,
-                "is_mandatory": False,
-                "evaluation_rule_key": "criterion6.lab_facility_availability",
-                "display_order": 15,
             },
         ],
     },
@@ -399,12 +340,15 @@ CRITERIA_SEED: list[dict[str, Any]] = [
 
 def seed_phase4(db: Session) -> None:
     """
-    Idempotently seed NBA Criteria and Requirements.
+    Idempotently seed NBA Criteria and Requirements for Tier II 2025.
 
     - Existing records (matched by code) are updated with current metadata.
     - New criteria/requirements are inserted.
-    - Safe to run multiple times.
+    - Legacy or obsolete requirements not in Tier II 2025 are deactivated (is_active = False)
+      to avoid corrupting total marks and readiness denominators.
     """
+    active_req_codes = set()
+
     for item in CRITERIA_SEED:
         criterion_data = dict(item)
         req_data = criterion_data.pop("requirements", [])
@@ -423,9 +367,12 @@ def seed_phase4(db: Session) -> None:
             criterion.name = criterion_data["name"]
             criterion.description = criterion_data["description"]
             criterion.max_marks = criterion_data["max_marks"]
+            criterion.guideline_version = criterion_data.get("guideline_version", "NBA-UG-TIER-II-2025")
             criterion.display_order = criterion_data["display_order"]
+            criterion.is_active = True
 
         for req in req_data:
+            active_req_codes.add(req["code"])
             existing_req = (
                 db.query(NBARequirement)
                 .filter(NBARequirement.code == req["code"])
@@ -442,6 +389,16 @@ def seed_phase4(db: Session) -> None:
                 existing_req.evaluation_rule_key = req["evaluation_rule_key"]
                 existing_req.display_order = req["display_order"]
                 existing_req.is_mandatory = req.get("is_mandatory", True)
+                existing_req.is_active = True
+
+    # Deactivate obsolete legacy requirements so they do not skew calculations
+    obsolete_reqs = (
+        db.query(NBARequirement)
+        .filter(NBARequirement.code.notin_(active_req_codes))
+        .all()
+    )
+    for ob in obsolete_reqs:
+        ob.is_active = False
 
     db.commit()
 
@@ -450,6 +407,6 @@ if __name__ == "__main__":
     db = SessionLocal()
     try:
         seed_phase4(db)
-        print("Phase 4 seed completed successfully.")
+        print("Tier II 2025 Criteria & Requirements seed completed successfully.")
     finally:
         db.close()

@@ -209,9 +209,11 @@ class ReportService:
         self,
         academic_year_id: uuid.UUID,
         department: str,
+        criterion_code: Optional[str] = None,
     ) -> io.BytesIO:
         """
         Generate bounded PDF report summarizing Digital Twin NBA readiness state.
+        If criterion_code is provided, generates a dedicated criterion-specific report.
         """
         snapshot = self.twin_service.get_digital_twin_snapshot(academic_year_id, department)
 
@@ -231,7 +233,7 @@ class ReportService:
             parent=styles["Heading1"],
             fontSize=16,
             leading=20,
-            textColor=colors.HexColor("#1B365D"),
+            textColor=colors.HexColor("#185C4A"),
             spaceAfter=6,
         )
         subtitle_style = ParagraphStyle(
@@ -247,7 +249,7 @@ class ReportService:
             parent=styles["Heading2"],
             fontSize=12,
             leading=15,
-            textColor=colors.HexColor("#1B365D"),
+            textColor=colors.HexColor("#185C4A"),
             spaceBefore=10,
             spaceAfter=6,
         )
@@ -266,6 +268,114 @@ class ReportService:
             spaceBefore=10,
         )
 
+        story = []
+
+        # If a specific criterion was requested (e.g. CRITERION_3 or C3)
+        if criterion_code:
+            code_upper = criterion_code.upper().strip()
+            crit_analytics = next(
+                (c for c in snapshot.criteria if c.criterion_code == code_upper or c.criterion_code.replace("CRITERION_", "C") == code_upper),
+                None
+            )
+            crit_title = crit_analytics.criterion_name if crit_analytics else f"NBA Criterion {code_upper}"
+            crit_max = crit_analytics.max_score if crit_analytics else 120.0
+            crit_obtained = crit_analytics.evaluated_score if (crit_analytics and crit_analytics.evaluated_score is not None) else 0.0
+            crit_pct = f"{crit_analytics.readiness_percentage:.1f}%" if (crit_analytics and crit_analytics.readiness_percentage is not None) else "Not Evaluated"
+
+            # Header
+            story.append(Paragraph(f"NBA Tier-II Accreditation Readiness Report — {code_upper}", title_style))
+            story.append(Paragraph(
+                f"<b>Criterion:</b> {crit_title}<br/>"
+                f"<b>Department:</b> {department} | <b>Academic Cycle:</b> {snapshot.academic_year}<br/>"
+                f"<b>Generated:</b> {snapshot.generated_at.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                subtitle_style,
+            ))
+            story.append(Spacer(1, 8))
+
+            # Criterion Summary Table
+            story.append(Paragraph("1. Criterion Evaluation Summary", heading2_style))
+            summary_data = [
+                ["Metric", "Value", "Metric", "Value"],
+                ["Maximum Statutory Marks", f"{crit_max:.1f} Marks", "Evaluated Marks Attained", f"{crit_obtained:.1f} Marks"],
+                ["Readiness Indicator", crit_pct, "Subcriteria Evaluated", f"{crit_analytics.evaluated_requirements if crit_analytics else 0} of {crit_analytics.total_requirements if crit_analytics else 8}"],
+                ["Passed Checkpoints", str(crit_analytics.passed_requirements if crit_analytics else 0), "Pending / Gaps", str(crit_analytics.open_gaps if crit_analytics else 0)],
+            ]
+            t_summary = Table(summary_data, colWidths=[140, 110, 140, 110])
+            t_summary.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EAF3EF")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#185C4A")),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#C2DFD7")),
+            ]))
+            story.append(t_summary)
+            story.append(Spacer(1, 10))
+
+            # Subcriteria Breakdown
+            story.append(Paragraph("2. Subcriteria Checkpoints & Evaluation Status", heading2_style))
+            sub_rows = [["Code", "Subcriterion Title", "Max Marks", "Attained", "Status", "Evidence Docs"]]
+            if crit_analytics and crit_analytics.requirements:
+                for req in crit_analytics.requirements:
+                    score_str = f"{req.score_attained:.1f}" if req.score_attained is not None else "—"
+                    sub_rows.append([
+                        req.requirement_code,
+                        Paragraph(req.title[:45], body_style),
+                        str(req.max_score),
+                        score_str,
+                        req.status or "NOT EVALUATED",
+                        str(req.evidence_count),
+                    ])
+            else:
+                sub_rows.append(["—", "No evaluated subcriteria records found", "—", "—", "NOT EVALUATED", "0"])
+
+            t_sub = Table(sub_rows, colWidths=[55, 230, 55, 55, 75, 70])
+            t_sub.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EAF3EF")),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#C2DFD7")),
+            ]))
+            story.append(t_sub)
+            story.append(Spacer(1, 10))
+
+            # Department Data Context
+            story.append(Paragraph("3. Supporting Department Records", heading2_style))
+            comp = snapshot.data_completeness
+            comp_data = [
+                ["Data Dimension", "Count", "Data Dimension", "Count"],
+                ["Curriculum Subjects", str(comp.subjects_count), "Course Outcomes (COs)", str(comp.course_outcomes_count)],
+                ["CO-PO Mappings", str(comp.co_po_mappings_count), "Assessment Marks Records", str(comp.assessment_marks_count)],
+                ["Uploaded Documents", str(comp.uploaded_documents_count), "Validated Documents", str(comp.validated_documents_count)],
+            ]
+            t_comp = Table(comp_data, colWidths=[140, 110, 140, 110])
+            t_comp.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F7F8F4")),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#E3E7DE")),
+            ]))
+            story.append(t_comp)
+            story.append(Spacer(1, 14))
+
+            # Disclaimer
+            story.append(Paragraph(
+                f"<b>Disclaimer:</b> This report reflects internal accreditation readiness evaluation for {code_upper} "
+                "computed deterministically according to the official NBA Tier-II Undergraduate Engineering Manual (January 2025 SAR). "
+                "Official accreditation marks and accreditation status are granted exclusively by the National Board of Accreditation visiting team.",
+                disclaimer_style,
+            ))
+
+            doc.build(story)
+            buffer.seek(0)
+            return buffer
+
+        # Overall Report (criterion_code is None)
         story = []
 
         # Header

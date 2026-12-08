@@ -255,6 +255,49 @@ def extract_image(file_path: Path) -> ExtractionResult:
 
 
 # ---------------------------------------------------------------------------
+# Excel extraction
+# ---------------------------------------------------------------------------
+
+def extract_excel(file_path: Path) -> ExtractionResult:
+    """
+    Extract text and tabular structure from an Excel workbook (.xlsx, .xls) using openpyxl.
+    Each worksheet is mapped to a PageExtraction for full RAG indexing.
+    """
+    result = ExtractionResult()
+    try:
+        import openpyxl  # type: ignore
+        wb = openpyxl.load_workbook(str(file_path), data_only=True, read_only=True)
+        sheet_names = wb.sheetnames
+        result.total_pages = len(sheet_names)
+
+        for i, name in enumerate(sheet_names, start=1):
+            sheet = wb[name]
+            lines = [f"Worksheet: {name}"]
+            row_count = 0
+            for row in sheet.iter_rows(values_only=True):
+                if row_count > 300:
+                    lines.append("... [remaining rows omitted for index size]")
+                    break
+                row_vals = [str(c).strip() for c in row if c is not None and str(c).strip() != ""]
+                if row_vals:
+                    lines.append(" | ".join(row_vals))
+                    row_count += 1
+
+            sheet_text = "\n".join(lines)
+            result.pages.append(PageExtraction(
+                page_number=i,
+                text=sheet_text,
+                extraction_method="native",
+            ))
+            result.native_pages += 1
+        wb.close()
+    except Exception as exc:
+        result.errors.append(f"Cannot extract Excel workbook: {exc}")
+
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Dispatcher
 # ---------------------------------------------------------------------------
 
@@ -265,11 +308,17 @@ def process_document(file_path: Path, mime_type: str) -> ExtractionResult:
     Dispatches to:
       - extract_pdf   for application/pdf
       - extract_image for image/png and image/jpeg
+      - extract_excel for application/vnd.openxmlformats-officedocument.spreadsheetml.sheet and ms-excel
     """
     if mime_type == "application/pdf":
         return extract_pdf(file_path)
     elif mime_type in ("image/png", "image/jpeg"):
         return extract_image(file_path)
+    elif mime_type in (
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+    ):
+        return extract_excel(file_path)
     else:
         result = ExtractionResult()
         result.errors.append(f"Unsupported MIME type for extraction: {mime_type}")

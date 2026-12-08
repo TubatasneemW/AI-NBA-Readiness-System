@@ -108,3 +108,19 @@ class TestSettingsFromEnvironment:
     def teardown_method(self, _method) -> None:
         from app.core.config import get_settings
         get_settings.cache_clear()
+
+
+class TestSessionEngineBuild:
+    """Verify that _build_engine supports both PostgreSQL and SQLite URLs."""
+
+    def test_sqlite_engine_build(self) -> None:
+        from app.db.session import _build_engine
+        from app.core.config import get_settings
+        with patch.dict(os.environ, {"DATABASE_URL": "sqlite:///:memory:"}):
+            get_settings.cache_clear()
+            engine = _build_engine()
+            assert engine is not None
+            assert "sqlite" in str(engine.url)
+            engine.dispose()
+        get_settings.cache_clear()
+

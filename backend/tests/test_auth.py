@@ -13,8 +13,11 @@ from datetime import timedelta
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.security import create_access_token, get_password_hash
 from app.models.user import User, UserAccountStatus, Role, UserRoleName
+
+settings = get_settings()
 
 
 class TestFacultyRegistration:
@@ -112,8 +115,8 @@ class TestUserLogin:
 
     def test_successful_login_active_account(self, db_client: TestClient) -> None:
         payload = {
-            "email": "admin@example.com",
-            "password": "AdminPassword123!",
+            "email": settings.INITIAL_ADMIN_EMAIL,
+            "password": settings.INITIAL_ADMIN_PASSWORD,
         }
         response = db_client.post("/api/v1/auth/login", json=payload)
         assert response.status_code == 200
@@ -123,12 +126,13 @@ class TestUserLogin:
         assert data["expires_in"] > 0
 
     def test_successful_login_updates_last_login(self, db_client: TestClient, db_session: Session) -> None:
-        admin = db_session.query(User).filter(User.email == "admin@example.com").first()
+        admin = db_session.query(User).filter(User.email == settings.INITIAL_ADMIN_EMAIL).first()
+        assert admin is not None
         assert admin.last_login is None
 
         payload = {
-            "email": "admin@example.com",
-            "password": "AdminPassword123!",
+            "email": settings.INITIAL_ADMIN_EMAIL,
+            "password": settings.INITIAL_ADMIN_PASSWORD,
         }
         response = db_client.post("/api/v1/auth/login", json=payload)
         assert response.status_code == 200
@@ -138,7 +142,7 @@ class TestUserLogin:
 
     def test_invalid_password_returns_401_without_leaking(self, db_client: TestClient) -> None:
         payload = {
-            "email": "admin@example.com",
+            "email": settings.INITIAL_ADMIN_EMAIL,
             "password": "WrongPassword!",
         }
         response = db_client.post("/api/v1/auth/login", json=payload)
@@ -216,7 +220,7 @@ class TestCurrentUserEndpoint:
         response = db_client.get("/api/v1/auth/me", headers=admin_headers)
         assert response.status_code == 200
         data = response.json()
-        assert data["email"] == "admin@example.com"
+        assert data["email"] == settings.INITIAL_ADMIN_EMAIL
         assert "ADMIN" in data["roles"]
         assert "hashed_password" not in data
 

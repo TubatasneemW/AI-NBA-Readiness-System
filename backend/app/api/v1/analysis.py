@@ -111,7 +111,7 @@ def trigger_ai_analysis(
     body: AIAnalysisTriggerIn,
     db: Session = Depends(get_db),
     current_user=Depends(
-        require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)
+        require_roles(UserRoleName.HOD.value, UserRoleName.FACULTY.value)
     ),
 ):
     """
@@ -182,12 +182,19 @@ def trigger_ai_analysis(
             "limitations": latest_eval.limitations or [],
         }
 
+    # Enrich with live database records (Students, Marks, Schemes, COs) for Criterion 3
+    if criterion_code == "CRITERION_3":
+        from app.services.criteria_context_service import get_c3_detailed_academic_data
+        academic_data = get_c3_detailed_academic_data(db, body.department, body.academic_year_id)
+        structured_data.update(academic_data)
+
     agent_request = AgentAnalysisRequest(
         criterion_code=criterion_code,
         requirement_code=req.code,
         academic_year=year.name,
         department=body.department,
         analysis_task=body.analysis_task,
+        use_full_workflow=bool(body.use_full_workflow or body.analysis_task == "READINESS_WORKFLOW"),
         structured_data=structured_data,
         evidence_passages=evidence_passages,
     )

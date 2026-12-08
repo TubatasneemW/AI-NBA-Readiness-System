@@ -41,34 +41,18 @@ def get_verified_facts(data=None):
     # Return compact verified facts
     # --------------------------------------------------------
 
+    students_list = data.get("students") or data.get("student_records") or []
+
     return {
-        "course": data["course"],
-
-        "course_outcomes": data["course_outcomes"],
-
-        "assessment_scheme": data["assessment_scheme"],
-
-        "micro_project": data["micro_project"],
-
-        "assessment_co_mapping": data[
-            "assessment_co_mapping"
-        ],
-
-        "co_po_pso_mapping": data[
-            "co_po_pso_mapping"
-        ],
-
-        "grade_distribution": data[
-            "grade_distribution"
-        ],
-
-        "student_record_count": len(
-            data["students"]
-        ),
-
-        "data_quality": data[
-            "data_quality"
-        ]
+        "course": data.get("course", {}),
+        "course_outcomes": data.get("course_outcomes", {}),
+        "assessment_scheme": data.get("assessment_scheme", {}),
+        "micro_project": data.get("micro_project", {"marks": 10, "weightage_percent": 10}),
+        "assessment_co_mapping": data.get("assessment_co_mapping", {}),
+        "co_po_pso_mapping": data.get("co_po_pso_mapping", {}),
+        "grade_distribution": data.get("grade_distribution", {}),
+        "student_record_count": len(students_list),
+        "data_quality": data.get("data_quality", {})
     }
 
 

@@ -352,7 +352,7 @@ class GapService:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Corrective action not found.")
 
         # RBAC Check
-        is_admin = current_user.has_role(UserRoleName.ADMIN.value)
+        is_admin = False
         is_hod = current_user.has_role(UserRoleName.HOD.value)
         is_assignee = action.assigned_to_user_id == current_user.id
 

@@ -20,19 +20,16 @@ from app.services.metrics_service import evaluate_department_readiness
 
 def analyze_compliance_gaps(
     department_data: Optional[Dict[str, Any]] = None,
-    mock_response: Optional[str] = None
+    coordinator_summary: Optional[str] = None,
+    regulatory_citations: Optional[str] = None,
+    mock_response: Optional[str] = None,
+    data: Optional[Dict[str, Any]] = None
 ) -> str:
     """
     Perform a complete NBA accreditation compliance gap analysis.
-
-    Python deterministically calculates:
-    - Composite readiness score
-    - Completeness percentages per criterion
-    - Critical, Major, and Minor gap counts
-    - Required documentary evidence items
-
-    The LLM organizes verified findings into an audit-ready compliance matrix.
     """
+    if department_data is None and data is not None:
+        department_data = data
     if department_data is None:
         department_data = {}
 
@@ -116,6 +113,12 @@ VERIFIED COMPLIANCE FACTS & AUDIT DATA
 ==================================================
 
 {verified_facts_json}
+
+Supporting Upstream Findings from Coordinator Agent:
+{coordinator_summary or "Standard deterministic metrics supplied above."}
+
+Supporting NBA Manual Regulatory Citations (Document Agent):
+{regulatory_citations or "Standard NBA SAR guidelines apply."}
 
 ==================================================
 OUTPUT FORMAT

@@ -28,6 +28,12 @@ from app.core.config import get_settings
 def _build_engine():
     """Create the SQLAlchemy engine from application settings."""
     settings = get_settings()
+    if "sqlite" in settings.DATABASE_URL:
+        return create_engine(
+            settings.DATABASE_URL,
+            connect_args={"check_same_thread": False},
+            echo=settings.DEBUG,
+        )
     return create_engine(
         settings.DATABASE_URL,
         pool_size=settings.DB_POOL_SIZE,

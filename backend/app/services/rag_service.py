@@ -209,6 +209,60 @@ def generate_embedding(text: str, settings: dict) -> Optional[list[float]]:
 
 
 # ---------------------------------------------------------------------------
+# Institutional ChromaDB Collection (local ONNX embeddings, SQLite-compatible)
+# ---------------------------------------------------------------------------
+
+_INSTITUTIONAL_COLLECTION = "institutional_evidence_kb"
+
+
+def _get_chroma_collection():
+    """Return the persistent ChromaDB collection for institutional evidence chunks."""
+    try:
+        import chromadb  # type: ignore
+        chroma_dir = Path(__file__).resolve().parents[3] / "data" / "chroma_db"
+        chroma_dir.mkdir(parents=True, exist_ok=True)
+        client = chromadb.PersistentClient(path=str(chroma_dir))
+        return client.get_or_create_collection(
+            name=_INSTITUTIONAL_COLLECTION,
+            metadata={"hnsw:space": "cosine"},
+        )
+    except Exception as exc:
+        logger.debug("Institutional ChromaDB collection unavailable: %s", exc)
+        return None
+
+
+def _sync_chunks_to_chroma(document: Document, chunks_data: list[dict]) -> None:
+    """Upsert document chunks into ChromaDB institutional_evidence_kb."""
+    col = _get_chroma_collection()
+    if col is None or not chunks_data:
+        return
+    try:
+        # Remove any existing chunks for this document_id
+        try:
+            col.delete(where={"document_id": str(document.id)})
+        except Exception:
+            pass
+
+        ids = [f"{document.id}-c{c['chunk_index']}" for c in chunks_data]
+        docs = [c["content"] for c in chunks_data]
+        metadatas = [
+            {
+                "document_id": str(document.id),
+                "document_name": str(document.original_filename),
+                "department": str(document.department),
+                "academic_year_id": str(document.academic_year_id),
+                "page_number": int(c.get("page_number", 1)),
+                "chunk_index": int(c.get("chunk_index", 0)),
+                "section_heading": str(c.get("section_heading") or ""),
+            }
+            for c in chunks_data
+        ]
+        col.upsert(ids=ids, documents=docs, metadatas=metadatas)
+    except Exception as exc:
+        logger.warning("Failed syncing chunks to ChromaDB for %s: %s", document.id, exc)
+
+
+# ---------------------------------------------------------------------------
 # Persist chunks to database
 # ---------------------------------------------------------------------------
 
@@ -257,6 +311,7 @@ def index_document_chunks(
         inserted += 1
 
     db.flush()
+    _sync_chunks_to_chroma(document, chunks_data)
     return inserted
 
 
@@ -313,20 +368,74 @@ def retrieve_relevant_chunks(
     if academic_year_id:
         q = q.filter(Document.academic_year_id == academic_year_id)
 
-    # Try pgvector cosine similarity
+    # 1. Try Institutional ChromaDB semantic retrieval first (works on both SQLite & PostgreSQL)
+    col = _get_chroma_collection()
+    if col is not None and col.count() > 0:
+        try:
+            active_doc_ids = {
+                str(row[0])
+                for row in db.query(Document.id)
+                .filter(Document.is_deleted.is_(False), Document.is_current.is_(True))
+                .all()
+            }
+            where_filter = None
+            if department and academic_year_id:
+                where_filter = {
+                    "$and": [
+                        {"department": department},
+                        {"academic_year_id": str(academic_year_id)},
+                    ]
+                }
+            elif department:
+                where_filter = {"department": department}
+
+            n_fetch = min(max(top_k * 3, 10), col.count())
+            res = col.query(
+                query_texts=[query_text],
+                n_results=n_fetch,
+                where=where_filter,
+                include=["documents", "metadatas", "distances"],
+            )
+            docs_list = (res.get("documents") or [[]])[0]
+            metas_list = (res.get("metadatas") or [[]])[0]
+            dists_list = (res.get("distances") or [[]])[0]
+            ids_list = (res.get("ids") or [[]])[0]
+
+            chroma_matches: list[ChunkMatch] = []
+            for cid, content, meta, dist in zip(ids_list, docs_list, metas_list, dists_list):
+                doc_id = str(meta.get("document_id", ""))
+                if doc_id not in active_doc_ids:
+                    continue
+                sim = round(max(0.0, 1.0 - (float(dist) / 2.0)), 4) if dist is not None else None
+                chroma_matches.append(
+                    ChunkMatch(
+                        chunk_id=str(cid),
+                        document_id=doc_id,
+                        document_name=str(meta.get("document_name", "Institutional Evidence")),
+                        page_number=int(meta.get("page_number", 1)),
+                        section_heading=meta.get("section_heading") or None,
+                        content=content,
+                        similarity_score=sim,
+                    )
+                )
+                if len(chroma_matches) >= top_k:
+                    break
+            if chroma_matches:
+                return chroma_matches
+        except Exception as exc:
+            logger.debug("Institutional ChromaDB query fallback: %s", exc)
+
+    # 2. Try pgvector cosine similarity on PostgreSQL
     if query_embedding is not None:
         try:
-            # Test if we are on PostgreSQL (pgvector)
             dialect_name = db.bind.dialect.name if db.bind else "sqlite"
             if dialect_name == "postgresql":
-                from pgvector.sqlalchemy import Vector  # type: ignore
                 q = q.order_by(
                     DocumentChunk.embedding.cosine_distance(query_embedding)
                 ).limit(top_k)
                 rows = q.all()
                 results = []
                 for chunk, doc in rows:
-                    # cosine_distance returns 0=identical, 2=opposite
                     sim = 1.0 - (chunk.embedding.cosine_distance(query_embedding) / 2.0) \
                         if chunk.embedding is not None else None
                     results.append(ChunkMatch(
@@ -342,8 +451,30 @@ def retrieve_relevant_chunks(
         except Exception as exc:
             logger.debug("pgvector retrieval failed, falling back: %s", exc)
 
-    # Fallback: return most recent chunks (test / no-vector mode)
-    rows = q.order_by(DocumentChunk.created_at.desc()).limit(top_k).all()
+    # 3. Keyword-ranked SQLite fallback
+    query_terms = [t for t in query_text.lower().split() if len(t) > 2]
+    all_rows = q.order_by(DocumentChunk.created_at.desc()).limit(200).all()
+    if query_terms and all_rows:
+        scored = []
+        for chunk, doc in all_rows:
+            hay = f"{doc.original_filename} {chunk.content}".lower()
+            hits = sum(1 for t in query_terms if t in hay)
+            scored.append((hits, chunk, doc))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [
+            ChunkMatch(
+                chunk_id=str(chunk.id),
+                document_id=str(doc.id),
+                document_name=doc.original_filename,
+                page_number=chunk.page_number,
+                section_heading=chunk.section_heading,
+                content=chunk.content,
+                similarity_score=round(min(1.0, hits / max(1, len(query_terms))), 3) if hits > 0 else 0.0,
+            )
+            for hits, chunk, doc in scored[:top_k]
+        ]
+
+    rows = all_rows[:top_k]
     return [
         ChunkMatch(
             chunk_id=str(chunk.id),
@@ -352,7 +483,7 @@ def retrieve_relevant_chunks(
             page_number=chunk.page_number,
             section_heading=chunk.section_heading,
             content=chunk.content,
-            similarity_score=None,  # no ranking in fallback mode
+            similarity_score=None,
         )
         for chunk, doc in rows
     ]

@@ -39,6 +39,11 @@ router = APIRouter(tags=["Subjects & Academic"])
     summary="List academic years",
     description="Retrieve all academic years. Accessible to all authenticated users.",
 )
+@router.get(
+    "/subjects/academic-years",
+    response_model=List[AcademicYearResponse],
+    summary="List academic years (alias)",
+)
 def list_academic_years(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -58,7 +63,7 @@ def list_academic_years(
 def create_academic_year(
     payload: AcademicYearCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> AcademicYearResponse:
     """Create a new academic year."""
     if payload.end_date <= payload.start_date:
@@ -126,7 +131,7 @@ def list_subjects(
 def create_subject(
     payload: SubjectCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> SubjectResponse:
     """Create a new subject."""
     # Validate academic year exists
@@ -181,7 +186,7 @@ def assign_subject_to_faculty(
     subject_id: uuid.UUID,
     payload: SubjectAssignmentCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> SubjectAssignmentResponse:
     """Assign a subject to a faculty member."""
     subject = db.query(Subject).filter(Subject.id == subject_id).first()
@@ -276,7 +281,7 @@ def get_faculty_subjects(
 
     # Enforce authorization: must be HOD, ADMIN, or the owner faculty member
     is_admin_or_hod = (
-        current_user.has_role(UserRoleName.ADMIN.value)
+        current_user.has_role(UserRoleName.HOD.value)
         or current_user.has_role(UserRoleName.HOD.value)
     )
     is_owner = (

@@ -123,6 +123,13 @@ class Settings(BaseSettings):
     TESSERACT_CMD: Optional[str] = None
 
     # ------------------------------------------------------------------ #
+    # Groq LLM (RAG Chatbot)
+    # ------------------------------------------------------------------ #
+    GROQ_API_KEY: Optional[str] = None
+    GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
+    GROQ_MODEL: str = "qwen/qwen3.8-27b"
+
+    # ------------------------------------------------------------------ #
     # Alembic (used by alembic/env.py to discover the URL)
     # ------------------------------------------------------------------ #
     # No extra field needed — Alembic will call get_settings().DATABASE_URL

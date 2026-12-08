@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -122,12 +122,104 @@ class DocumentOut(BaseModel):
     academic_year_id: uuid.UUID
     version: int
     is_current: bool
-    parent_document_id: Optional[uuid.UUID]
+    parent_document_id: Optional[uuid.UUID] = None
     is_deleted: bool
     processing_status: str
+    faculty_confirmation_status: str = "AWAITING_CONFIRMATION"
+    faculty_confirmed_by_id: Optional[uuid.UUID] = None
+    faculty_confirmed_at: Optional[datetime] = None
+    faculty_confirmation_notes: Optional[str] = None
+    hod_verification_status: str = "PENDING_VERIFICATION"
+    verification_remarks: Optional[str] = None
+    rejection_reason: Optional[str] = None
+    ai_analysis: Optional[dict] = None
+    ai_analyzed_at: Optional[datetime] = None
     validation_status: str
+    validated_by_user_id: Optional[uuid.UUID] = None
+    validated_at: Optional[datetime] = None
+    linked_requirement_ids: List[uuid.UUID] = Field(default_factory=list)
+    linked_requirement_codes: List[str] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
+
+
+class DocumentVerifyIn(BaseModel):
+    status: str  # "VERIFIED" or "REJECTED"
+    remarks: Optional[str] = None
+    rejection_reason: Optional[str] = None
+
+
+class DocumentConfirmIn(BaseModel):
+    status: str  # "CONFIRMED" or "NEEDS_CORRECTION"
+    notes: Optional[str] = None
+    linked_requirement_codes: Optional[List[str]] = None
+
+
+class DocumentMultiLinkIn(BaseModel):
+    requirement_ids: List[uuid.UUID]
+    is_primary: bool = False
+    relevance_note: Optional[str] = Field(default=None, max_length=500)
+
+
+class ExcelWorksheetsOut(BaseModel):
+    document_id: uuid.UUID
+    filename: str
+    worksheets: List[str]
+
+
+class ExcelPreviewIn(BaseModel):
+    sheet_name: str
+    max_rows: int = 50
+
+
+class ExcelPreviewOut(BaseModel):
+    sheet_name: str
+    total_rows: int
+    columns: List[str]
+    sample_rows: List[Dict[str, Any]]
+    detected_types: Dict[str, str]
+    empty_cell_counts: Dict[str, int]
+    duplicate_row_count: int
+
+
+class ExcelValidateIn(BaseModel):
+    sheet_name: str
+    mapping_type: str  # "student_marks" or "co_po_mapping"
+    column_mapping: Dict[str, str]
+    excluded_row_indices: List[int] = Field(default_factory=list)
+    subject_id: Optional[uuid.UUID] = None
+    assessment_scheme_id: Optional[uuid.UUID] = None
+    max_marks: Optional[float] = 100.0
+
+
+class ExcelValidateOut(BaseModel):
+    mapping_type: str
+    sheet_name: str
+    total_rows: int
+    accepted_count: int
+    excluded_count: int
+    invalid_count: int
+    errors: List[Dict[str, Any]] = Field(default_factory=list)
+    valid_preview: List[Dict[str, Any]] = Field(default_factory=list)
+
+
+class ExcelCommitIn(BaseModel):
+    sheet_name: str
+    mapping_type: str  # "student_marks" or "co_po_mapping"
+    column_mapping: Dict[str, str]
+    excluded_row_indices: List[int] = Field(default_factory=list)
+    subject_id: Optional[uuid.UUID] = None
+    assessment_scheme_id: Optional[uuid.UUID] = None
+    max_marks: Optional[float] = 100.0
+
+
+class ExcelCommitOut(BaseModel):
+    success: bool
+    sheet_name: str
+    mapping_type: str
+    committed_count: int
+    message: str
+    timestamp: datetime
 
 
 class DocumentUploadResponse(BaseModel):
@@ -208,6 +300,7 @@ class AIAnalysisTriggerIn(BaseModel):
     department: str = Field(min_length=2, max_length=100)
     analysis_task: str = Field(default="general_analysis", max_length=100)
     top_k_passages: int = Field(default=5, ge=1, le=10)
+    use_full_workflow: Optional[bool] = Field(default=False, description="Whether to execute the complete 7-agent collaboration pipeline")
 
 
 class AIAnalysisOut(BaseModel):

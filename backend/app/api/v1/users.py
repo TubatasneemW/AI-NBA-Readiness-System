@@ -22,6 +22,18 @@ from app.schemas.user import RoleModifyRequest, UserListResponse, UserStatusUpda
 router = APIRouter(prefix="/users", tags=["User Management"])
 
 
+@router.get(
+    "/me",
+    response_model=UserResponse,
+    summary="Get current user profile",
+)
+def get_user_me(
+    current_user: User = Depends(get_current_user),
+) -> UserResponse:
+    """Retrieve profile of the authenticated user."""
+    return UserResponse.from_orm_user(current_user)
+
+
 # =============================================================================
 # HOD / Admin Approval Endpoints (STEP 4)
 # =============================================================================
@@ -34,7 +46,7 @@ router = APIRouter(prefix="/users", tags=["User Management"])
 )
 def list_pending_users(
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> List[UserResponse]:
     """List all users with PENDING status (HOD or Admin only)."""
     pending_users = (
@@ -55,7 +67,7 @@ def list_pending_users(
 def approve_user(
     user_id: uuid.UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> UserResponse:
     """Approve a pending user registration transactionally."""
     target_user = db.query(User).filter(User.id == user_id).first()
@@ -104,7 +116,7 @@ def approve_user(
 def reject_user(
     user_id: uuid.UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> UserResponse:
     """Reject a pending registration."""
     target_user = db.query(User).filter(User.id == user_id).first()
@@ -140,9 +152,9 @@ def list_users(
     status_filter: Optional[UserAccountStatus] = Query(None, alias="status"),
     role_filter: Optional[UserRoleName] = Query(None, alias="role"),
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> UserListResponse:
-    """List users with optional filtering (Admin only)."""
+    """List users with optional filtering (HOD only)."""
     query = db.query(User)
 
     if status_filter:
@@ -166,9 +178,9 @@ def update_user_status(
     user_id: uuid.UUID,
     payload: UserStatusUpdateRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> UserResponse:
-    """Update user account status (Admin only)."""
+    """Update user account status (HOD only)."""
     target_user = db.query(User).filter(User.id == user_id).first()
     if not target_user:
         raise HTTPException(
@@ -191,7 +203,7 @@ def update_user_status(
 def assign_hod_role(
     user_id: uuid.UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> UserResponse:
     """Grant HOD role to a user (Admin only)."""
     target_user = db.query(User).filter(User.id == user_id).first()
@@ -227,7 +239,7 @@ def assign_hod_role(
 def remove_hod_role(
     user_id: uuid.UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(UserRoleName.ADMIN.value)),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value)),
 ) -> UserResponse:
     """Remove HOD role from a user (Admin only)."""
     target_user = db.query(User).filter(User.id == user_id).first()

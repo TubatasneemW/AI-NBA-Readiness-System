@@ -45,7 +45,10 @@ from app.models.phase4 import (
     DocumentChunk,
     DocumentProcessingStatus,
     DocumentValidationStatus,
+    FacultyConfirmationStatus,
+    HODVerificationStatus,
     EvaluationMode,
+    EvaluationSnapshot,
     Document,
     NBACriterion,
     NBARequirement,
@@ -65,6 +68,24 @@ from app.models.phase5 import (
     GapStatus,
     Notification,
     NotificationType,
+)
+# Tier-II Criteria 4, 5, 6 Data Models
+from app.models.criteria_data import (
+    C4AnnualCohortMetric,
+    C4ProfessionalActivity,
+    C4StudentOutcome,
+    C5AnnualFacultyMetric,
+    C5AppraisalRecord,
+    C5DevelopmentActivity,
+    C5TeachingInnovation,
+    C5VisitingFacultyInteraction,
+    C6AdditionalFacility,
+    C6EquipmentAsset,
+    C6Laboratory,
+    C6MaintenanceRecord,
+    C6ProjectLabRecord,
+    C6SafetyRecord,
+    C6TechnicalStaff,
 )
 
 __all__ = [
@@ -123,5 +144,21 @@ __all__ = [
     "NotificationType",
     "BackupRecord",
     "BackupStatus",
+    # Tier-II C4, C5, C6
+    "C4AnnualCohortMetric",
+    "C4StudentOutcome",
+    "C4ProfessionalActivity",
+    "C5AnnualFacultyMetric",
+    "C5TeachingInnovation",
+    "C5DevelopmentActivity",
+    "C5AppraisalRecord",
+    "C5VisitingFacultyInteraction",
+    "C6Laboratory",
+    "C6EquipmentAsset",
+    "C6TechnicalStaff",
+    "C6AdditionalFacility",
+    "C6MaintenanceRecord",
+    "C6ProjectLabRecord",
+    "C6SafetyRecord",
 ]
 

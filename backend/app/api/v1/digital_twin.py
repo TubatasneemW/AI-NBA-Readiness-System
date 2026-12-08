@@ -8,7 +8,7 @@ Endpoints for Digital Twin state, department readiness snapshot, and data comple
 from __future__ import annotations
 
 import uuid
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
@@ -21,6 +21,7 @@ from app.schemas.phase5 import (
     CriterionReadinessAnalytics,
     DataCompletenessSummary,
     DigitalTwinSnapshotResponse,
+    EvaluationSnapshotOut,
 )
 from app.services.digital_twin_service import DigitalTwinService
 
@@ -113,3 +114,23 @@ def get_criterion_analytics(
             detail=f"Criterion '{criterion_code}' not found.",
         )
     return snapshot.criteria[0]
+
+
+@router.get(
+    "/history",
+    response_model=List[EvaluationSnapshotOut],
+    summary="Get Historical Evaluation Snapshots for Readiness Trend",
+)
+def get_evaluation_history_snapshots(
+    department: str = Query(default="AIML", min_length=2),
+    academic_year_id: Optional[uuid.UUID] = Query(default=None),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
+):
+    """
+    Returns immutable evaluation snapshots across evaluation runs in chronological order.
+    Used for the Dashboard Readiness Progress line chart.
+    """
+    ay = _resolve_academic_year(db, academic_year_id)
+    service = DigitalTwinService(db)
+    return service.get_historical_snapshots(academic_year_id=ay.id, department=department)

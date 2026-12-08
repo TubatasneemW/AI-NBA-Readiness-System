@@ -86,22 +86,26 @@ def download_excel_report(
 def download_pdf_report(
     department: str = Query(default="Computer Science and Engineering", min_length=2),
     academic_year_id: Optional[uuid.UUID] = Query(default=None),
+    criterion_code: Optional[str] = Query(default=None),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ):
     """
     Generate and stream a formatted PDF report with executive readiness metrics,
     criterion breakdown tables, data completeness audit, and official NBA disclaimers.
+    If criterion_code is provided (e.g. CRITERION_3), outputs a criterion-specific report.
     """
     ay = _resolve_academic_year(db, academic_year_id)
     service = ReportService(db)
     pdf_stream = service.generate_pdf_readiness_report(
         academic_year_id=ay.id,
         department=department,
+        criterion_code=criterion_code,
     )
 
     clean_dept = department.replace(" ", "_")
-    filename = f"NBA_Readiness_Summary_{clean_dept}_{ay.name.replace('/', '-')}.pdf"
+    prefix = f"{criterion_code}_" if criterion_code else "Summary_"
+    filename = f"NBA_Readiness_{prefix}{clean_dept}_{ay.name.replace('/', '-')}.pdf"
 
     return Response(
         content=pdf_stream.getvalue(),

@@ -109,7 +109,11 @@ def db_client(db_session: Session) -> Generator[TestClient, None, None]:
 @pytest.fixture
 def admin_user(db_session: Session) -> User:
     """Return the seeded admin user."""
-    return db_session.query(User).filter(User.email == "admin@example.com").first()
+    from app.core.config import get_settings
+    settings = get_settings()
+    return db_session.query(User).filter(
+        (User.email == "admin@example.com") | (User.email == settings.INITIAL_ADMIN_EMAIL.lower())
+    ).first()
 
 
 @pytest.fixture
@@ -125,7 +129,11 @@ def admin_headers(admin_user: User) -> Dict[str, str]:
 @pytest.fixture
 def hod_user(db_session: Session) -> User:
     """Return the seeded HOD user (has both HOD and FACULTY roles)."""
-    return db_session.query(User).filter(User.email == "hod@example.com").first()
+    from app.core.config import get_settings
+    settings = get_settings()
+    return db_session.query(User).filter(
+        (User.email == "hod@example.com") | (User.email == settings.INITIAL_HOD_EMAIL.lower())
+    ).first()
 
 
 @pytest.fixture

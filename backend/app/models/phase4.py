@@ -82,6 +82,18 @@ class DocumentValidationStatus(str, enum.Enum):
     REJECTED = "REJECTED"
 
 
+class FacultyConfirmationStatus(str, enum.Enum):
+    AWAITING_CONFIRMATION = "AWAITING_CONFIRMATION"
+    CONFIRMED = "CONFIRMED"
+    NEEDS_CORRECTION = "NEEDS_CORRECTION"
+
+
+class HODVerificationStatus(str, enum.Enum):
+    PENDING_VERIFICATION = "PENDING_VERIFICATION"
+    VERIFIED = "VERIFIED"
+    REJECTED = "REJECTED"
+
+
 # ---------------------------------------------------------------------------
 # pgvector compatibility shim
 # ---------------------------------------------------------------------------
@@ -317,11 +329,33 @@ class Document(Base):
         Uuid, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
 
-    # Lifecycle
+    # Lifecycle - Independent Statuses
     processing_status: Mapped[str] = mapped_column(
         String(30), nullable=False,
         default=DocumentProcessingStatus.UPLOADED.value, index=True
     )
+    faculty_confirmation_status: Mapped[str] = mapped_column(
+        String(30), nullable=False,
+        default=FacultyConfirmationStatus.AWAITING_CONFIRMATION.value, index=True
+    )
+    faculty_confirmed_by_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    faculty_confirmed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    faculty_confirmation_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+    hod_verification_status: Mapped[str] = mapped_column(
+        String(30), nullable=False,
+        default=HODVerificationStatus.PENDING_VERIFICATION.value, index=True
+    )
+    verification_remarks: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    rejection_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+    # AI Analysis & Inspection
+    ai_analysis: Mapped[Optional[dict]] = mapped_column(_JSONType, nullable=True)
+    ai_analyzed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # Legacy/compatibility field: kept synchronized with hod_verification_status
     validation_status: Mapped[str] = mapped_column(
         String(30), nullable=False,
         default=DocumentValidationStatus.PENDING_REVIEW.value
@@ -435,3 +469,39 @@ class DocumentChunk(Base):
             f"<DocumentChunk(doc='{self.document_id}', "
             f"chunk={self.chunk_index}, page={self.page_number})>"
         )
+
+
+class EvaluationSnapshot(Base):
+    """
+    Immutable evaluation snapshot representing system/criterion state at each evaluation run.
+    Used for historical readiness trend line chart and audit logs.
+    """
+    __tablename__ = "evaluation_snapshots"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    academic_year_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("academic_years.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    department: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    run_number: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    overall_readiness: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    criteria_evaluated: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    total_criteria: Mapped[int] = mapped_column(Integer, nullable=False, default=4)
+    evaluated_marks: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    total_marks: Mapped[float] = mapped_column(Float, nullable=False, default=120.0)
+    evaluated_requirements: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    total_requirements: Mapped[int] = mapped_column(Integer, nullable=False, default=8)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+        index=True,
+    )
+    created_by_user_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    notes: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    snapshot_data: Mapped[Optional[dict]] = mapped_column(_JSONType, nullable=True)
+
+    academic_year: Mapped["AcademicYear"] = relationship("AcademicYear")
+    created_by: Mapped[Optional["User"]] = relationship("User", foreign_keys=[created_by_user_id])

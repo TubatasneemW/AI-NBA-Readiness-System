@@ -5,13 +5,22 @@ from pydantic import BaseModel, Field
 from typing import Any, Dict, List, Optional
 
 from app.agents.assessment_agent import analyze_assessment
-from app.agents.student_agent import analyze_student_performance
+from app.agents.student_agent import (
+    analyze_student_performance,
+    analyze_criterion4_student_performance
+)
 from app.agents.coordinator_agent import coordinate_criterion3
-from app.agents.faculty_agent import analyze_faculty_information, analyze_faculty_contributions
+from app.agents.faculty_agent import (
+    analyze_faculty_information,
+    analyze_faculty_contributions,
+    analyze_facilities_and_technical_support
+)
 from app.agents.compliance_agent import analyze_compliance_gaps
 from app.agents.inspection_agent import run_virtual_inspection_audit
 from app.agents.report_agent import generate_inspection_report
 from app.agents.document_agent import answer_document_query, extract_structured_entities_from_document
+from app.services.workflow_trace import global_workflow_tracer
+from app.services.c3_workflow_orchestrator import execute_c3_readiness_workflow
 
 
 # ============================================================
@@ -71,10 +80,22 @@ def home():
 # 4. CRITERION 3 ANALYSIS ENDPOINT
 # ============================================================
 
+def _unwrap_payload(raw_data: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Flatten backend agent_client structured_data into top-level keys."""
+    data = dict(raw_data or {})
+    if isinstance(data.get("structured_data"), dict):
+        merged = dict(data["structured_data"])
+        for k, v in data.items():
+            if k != "structured_data" and k not in merged:
+                merged[k] = v
+        return merged
+    return data
+
+
 @app.post("/criterion3/analyze")
 def analyze_criterion3(request: CriterionRequest):
     """
-    Run the complete Criterion 3 AI analysis.
+    Run the Criterion 3 AI analysis with structured execution tracing.
 
     Flow:
         Verified Criterion 3 Data (from request.data)
@@ -87,37 +108,119 @@ def analyze_criterion3(request: CriterionRequest):
                     ↓
             Final Analysis
     """
-    try:
-        data = request.data or {}
+    data = _unwrap_payload(request.data)
+    wf_id = data.get("request_id") or data.get("correlation_id")
+    wf_id = global_workflow_tracer.start_workflow(
+        workflow_id=wf_id,
+        workflow_name="Criterion 3 Core Analysis (Assessment + Student + Coordinator)"
+    )
 
+    try:
         # STEP 1: RUN ASSESSMENT AGENT
-        assessment_result = analyze_assessment(data=data if data else None)
+        s1 = global_workflow_tracer.start_agent_step(
+            workflow_id=wf_id,
+            agent_name="Assessment Agent",
+            input_data={"source": "request_data" if data else "fixture"},
+            downstream_agent="Coordinator Agent"
+        )
+        try:
+            assessment_result = analyze_assessment(data=data if data else None)
+            global_workflow_tracer.complete_agent_step(s1, assessment_result)
+        except Exception as e:
+            global_workflow_tracer.fail_agent_step(s1, str(e))
+            raise
 
         # STEP 2: RUN STUDENT AGENT
-        student_result = analyze_student_performance(data=data if data else None)
+        s2 = global_workflow_tracer.start_agent_step(
+            workflow_id=wf_id,
+            agent_name="Student Agent",
+            input_data={"source": "request_data" if data else "fixture"},
+            downstream_agent="Coordinator Agent"
+        )
+        try:
+            student_result = analyze_student_performance(data=data if data else None)
+            global_workflow_tracer.complete_agent_step(s2, student_result)
+        except Exception as e:
+            global_workflow_tracer.fail_agent_step(s2, str(e))
+            raise
 
         # STEP 3: RUN COORDINATOR AGENT
-        final_result = coordinate_criterion3(
-            assessment_analysis=assessment_result,
-            student_analysis=student_result,
-            data=data if data else None
+        s3 = global_workflow_tracer.start_agent_step(
+            workflow_id=wf_id,
+            agent_name="Coordinator Agent",
+            input_data={"has_assessment": bool(assessment_result), "has_student": bool(student_result)},
+            downstream_agent="Final Response"
         )
+        try:
+            final_result = coordinate_criterion3(
+                assessment_analysis=assessment_result,
+                student_analysis=student_result,
+                data=data if data else None
+            )
+            global_workflow_tracer.complete_agent_step(s3, final_result)
+        except Exception as e:
+            global_workflow_tracer.fail_agent_step(s3, str(e))
+            raise
+
+        global_workflow_tracer.complete_workflow(wf_id, status="COMPLETED")
 
         return {
             "criterion": "Criterion 3",
+            "workflow_id": wf_id,
             "analysis": final_result
         }
 
     except KeyError as error:
+        global_workflow_tracer.complete_workflow(wf_id, status="FAILED")
         raise HTTPException(
             status_code=400,
             detail=f"Missing required Criterion 3 data field: {str(error)}"
         )
     except Exception as error:
+        global_workflow_tracer.complete_workflow(wf_id, status="FAILED")
         raise HTTPException(
             status_code=500,
             detail=f"AI analysis failed: {str(error)}"
         )
+
+
+@app.post("/criterion3/readiness-workflow")
+def run_c3_full_readiness_workflow(request: CriterionRequest):
+    """
+    Execute the full 7-stage Criterion 3 multi-agent collaboration workflow:
+    Assessment -> Student -> Coordinator -> Document -> Compliance -> Inspection -> Report
+    with complete execution tracing.
+    """
+    try:
+        data = request.data or {}
+        passages = data.get("evidence_passages")
+        req_id = data.get("request_id")
+        result = execute_c3_readiness_workflow(
+            department_data=data,
+            document_passages=passages,
+            workflow_id=req_id
+        )
+        return result
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"C3 readiness workflow failed: {str(error)}"
+        )
+
+
+@app.get("/workflow/traces/{workflow_id}")
+def get_workflow_trace_endpoint(workflow_id: str):
+    """Retrieve execution trace for a workflow run."""
+    trace = global_workflow_tracer.get_workflow_trace(workflow_id)
+    if not trace:
+        raise HTTPException(status_code=404, detail=f"Workflow trace '{workflow_id}' not found")
+    return trace
+
+
+@app.get("/workflow/traces")
+def list_workflow_traces_endpoint(limit: int = 10):
+    """List recent workflow traces."""
+    return {"traces": global_workflow_tracer.list_recent_traces(limit=limit)}
 
 
 # ============================================================
@@ -130,12 +233,12 @@ def analyze_criterion4(request: CriterionRequest):
     Run Criterion 4 (Students' Performance) AI analysis.
 
     The backend computes all deterministic scores.
-    This endpoint uses the faculty agent's student analysis
+    This endpoint uses the student agent's criterion 4 analysis
     capabilities to explain results and identify evidence gaps.
     """
     try:
-        data = request.data or {}
-        result = analyze_student_performance(data=data if data else None)
+        data = _unwrap_payload(request.data)
+        result = analyze_criterion4_student_performance(data=data if data else None)
         return {
             "criterion": "Criterion 4",
             "analysis": result
@@ -154,13 +257,13 @@ def analyze_criterion4(request: CriterionRequest):
 @app.post("/criterion5/analyze")
 def analyze_criterion5(request: CriterionRequest):
     """
-    Run Criterion 5 (Faculty Information) AI analysis.
+    Run Criterion 5 (Faculty Information & Contributions) AI analysis.
 
-    The backend computes all deterministic scores (SFR, FQI, Cadre).
+    The backend computes all deterministic scores (SFR, FQI, Cadre, Retention, Innovations, FDP, R&D).
     This endpoint explains findings and identifies evidence gaps.
     """
     try:
-        data = request.data or {}
+        data = _unwrap_payload(request.data)
         result = analyze_faculty_information(data=data if data else None)
         return {
             "criterion": "Criterion 5",
@@ -180,14 +283,18 @@ def analyze_criterion5(request: CriterionRequest):
 @app.post("/criterion6/analyze")
 def analyze_criterion6(request: CriterionRequest):
     """
-    Run Criterion 6 (Faculty Contributions) AI analysis.
+    Run Criterion 6 (Facilities and Technical Support) AI analysis.
 
-    The backend computes all deterministic scores.
-    This endpoint explains findings and identifies evidence gaps.
+    The backend computes all deterministic scores for labs, maintenance,
+    project lab, and safety measures (80 marks).
     """
     try:
-        data = request.data or {}
-        result = analyze_faculty_contributions(data=data if data else None)
+        data = _unwrap_payload(request.data)
+        # Support both Facilities (Tier-II) and legacy contributions fallback
+        if "publications" in data or "patents" in data:
+            result = analyze_faculty_contributions(data=data)
+        else:
+            result = analyze_facilities_and_technical_support(data=data if data else None)
         return {
             "criterion": "Criterion 6",
             "analysis": result
@@ -209,8 +316,8 @@ def analyze_compliance_endpoint(request: CriterionRequest):
     Run overall compliance analysis across all criteria.
     """
     try:
-        data = request.data or {}
-        result = analyze_compliance_gaps(data=data if data else None)
+        data = _unwrap_payload(request.data)
+        result = analyze_compliance_gaps(department_data=data if data else None)
         return {
             "analysis_type": "compliance",
             "analysis": result
@@ -232,8 +339,8 @@ def analyze_inspection_endpoint(request: CriterionRequest):
     Run inspection readiness analysis.
     """
     try:
-        data = request.data or {}
-        result = run_virtual_inspection_audit(data=data if data else None)
+        data = _unwrap_payload(request.data)
+        result = run_virtual_inspection_audit(department_data=data if data else None)
         return {
             "analysis_type": "inspection_readiness",
             "analysis": result
@@ -255,8 +362,8 @@ def generate_report_endpoint(request: CriterionRequest):
     Generate an accreditation readiness report.
     """
     try:
-        data = request.data or {}
-        result = generate_inspection_report(data=data if data else None)
+        data = _unwrap_payload(request.data)
+        result = generate_inspection_report(department_data=data if data else None)
         return {
             "analysis_type": "report",
             "report": result
