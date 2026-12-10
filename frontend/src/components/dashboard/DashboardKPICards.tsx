@@ -153,7 +153,7 @@ export const DashboardKPICards: React.FC<DashboardKPICardsProps> = ({
             )}
           </div>
           <p className="mt-1 text-[11px] text-[#78847F]">
-            {coEvaluated ? "Subcriterion 3.7 evaluated" : "Subcriterion 3.7 pending"}
+            {coEvaluated ? "Requirement 3.7 evaluated" : "Requirement 3.7 pending"}
           </p>
         </div>
       </div>
@@ -180,7 +180,7 @@ export const DashboardKPICards: React.FC<DashboardKPICardsProps> = ({
             )}
           </div>
           <p className="mt-1 text-[11px] text-[#78847F]">
-            {poEvaluated ? "Subcriterion 3.8 evaluated" : "Subcriterion 3.8 pending"}
+            {poEvaluated ? "Requirement 3.8 evaluated" : "Requirement 3.8 pending"}
           </p>
         </div>
       </div>
@@ -189,7 +189,7 @@ export const DashboardKPICards: React.FC<DashboardKPICardsProps> = ({
       <div className="rounded-xl border border-[#E3E7DE] bg-white p-4 shadow-xs hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[#78847F]">
-            Evidence Vault
+            Documents
           </span>
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EAF3EF] text-[#185C4A]">
             <FileText className="h-4 w-4" />
@@ -198,7 +198,7 @@ export const DashboardKPICards: React.FC<DashboardKPICardsProps> = ({
         <div className="mt-2.5">
           <div className="text-xl font-bold text-[#26332F]">{totalDocs}</div>
           <p className="mt-1 text-[11px] text-[#78847F]">
-            {totalDocs > 0 ? "Uploaded departmental artifacts" : "No documents uploaded"}
+            {totalDocs > 0 ? "Documents uploaded" : "No documents uploaded"}
           </p>
         </div>
       </div>

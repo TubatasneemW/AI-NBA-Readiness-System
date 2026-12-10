@@ -40,7 +40,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 
 from app.models.phase4 import Document, DocumentChunk
-from app.services.document_processor import ExtractionResult, PageExtraction
+from app.services.document_processor import ExtractionResult
 
 logger = logging.getLogger(__name__)
 
@@ -349,7 +349,6 @@ def retrieve_relevant_chunks(
 
     Deleted documents are always excluded.
     """
-    from sqlalchemy import text as sa_text
     from sqlalchemy.orm import Session
 
     emb_settings = _get_embedding_settings()

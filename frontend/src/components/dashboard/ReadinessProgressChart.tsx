@@ -44,7 +44,7 @@ export const ReadinessProgressChart: React.FC<ReadinessProgressChartProps> = ({
             Readiness Progress Over Evaluation Runs
           </h3>
           <p className="text-xs text-[#78847F]">
-            Immutable chronological trend across mock evaluations and inspection runs
+            Readiness trend across your evaluations
           </p>
         </div>
       </div>
@@ -53,7 +53,7 @@ export const ReadinessProgressChart: React.FC<ReadinessProgressChartProps> = ({
         <div className="flex flex-col items-center justify-center h-64 text-center rounded-lg border border-dashed border-[#E3E7DE] bg-[#F7F8F4] p-6">
           <p className="text-sm font-semibold text-[#26332F]">No Historical Evaluation Runs</p>
           <p className="text-xs text-[#78847F] mt-1 max-w-sm">
-            Readiness snapshots are captured each time deterministic evaluation rules are executed.
+            Readiness over time, captured each time you run an evaluation.
           </p>
         </div>
       ) : (

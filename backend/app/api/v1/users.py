@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, get_db, require_roles
 from app.models.user import Role, User, UserAccountStatus, UserRoleName
 from app.schemas.auth import UserResponse
-from app.schemas.user import RoleModifyRequest, UserListResponse, UserStatusUpdateRequest
+from app.schemas.user import UserListResponse, UserStatusUpdateRequest
 
 router = APIRouter(prefix="/users", tags=["User Management"])
 

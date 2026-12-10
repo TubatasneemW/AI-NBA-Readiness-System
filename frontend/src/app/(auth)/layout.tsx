@@ -9,10 +9,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <GraduationCap className="h-7 w-7 text-emerald-200" />
         </div>
         <h1 className="mt-3 text-xl font-bold tracking-tight text-[#26332F]">
-          AI-Driven NBA Readiness System
+          NBA Accreditation Readiness
         </h1>
         <p className="mt-1 text-xs text-[#78847F] uppercase tracking-wider font-semibold">
-          Department of AIML • Virtual NBA Inspection Portal
+          Department of AIML • Accreditation Portal
         </p>
       </div>
 
@@ -21,7 +21,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           {children}
         </div>
         <div className="mt-6 text-center text-xs text-[#78847F]">
-          Internal Academic Accreditation Platform • Tier-I UG Compliance
+          Internal tool for NBA accreditation preparation
         </div>
       </div>
     </div>

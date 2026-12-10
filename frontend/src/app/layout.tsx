@@ -3,8 +3,8 @@ import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 
 export const metadata: Metadata = {
-  title: "AI-Driven NBA Accreditation Readiness System",
-  description: "Digital Twin for Virtual NBA Accreditation Inspection and Audit Compliance",
+  title: "NBA Accreditation Readiness Portal",
+  description: "Track NBA accreditation readiness, evidence, and evaluations for your department.",
 };
 
 export default function RootLayout({

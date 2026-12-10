@@ -75,8 +75,9 @@ export const IndirectAttainmentSection: React.FC<IndirectAttainmentSectionProps>
       setIsRecordModalOpen(false);
       setComments("");
       onRefresh?.();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to record survey response.");
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { detail?: string } } };
+      setErrorMsg(apiErr.response?.data?.detail || "Failed to record survey response.");
     } finally {
       setIsSubmitting(false);
     }
@@ -103,8 +104,9 @@ export const IndirectAttainmentSection: React.FC<IndirectAttainmentSectionProps>
         });
       }
       onRefresh?.();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.detail || "Failed to seed sample surveys.");
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { detail?: string } } };
+      setErrorMsg(apiErr.response?.data?.detail || "Failed to seed sample surveys.");
     } finally {
       setIsSubmitting(false);
     }
@@ -116,10 +118,10 @@ export const IndirectAttainmentSection: React.FC<IndirectAttainmentSectionProps>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold text-[#26332F]">
-            Indirect Attainment & Student Exit Surveys
+            Exit Surveys & Student Feedback
           </h3>
           <p className="text-xs text-[#78847F]">
-            NBA Tier-I requires combining indirect survey outcomes with direct CIE/SEE assessments.
+            Combines survey feedback with exam and test scores.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -130,7 +132,7 @@ export const IndirectAttainmentSection: React.FC<IndirectAttainmentSectionProps>
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#D1D8CD] bg-white px-3 py-1.5 text-xs font-semibold text-[#26332F] hover:bg-[#F7F8F4] transition-colors disabled:opacity-50"
           >
             <Sparkles className="h-3.5 w-3.5 text-[#185C4A]" />
-            <span>Generate Sample Cohort</span>
+            <span>Load Sample Data</span>
           </button>
           <button
             type="button"
@@ -158,17 +160,17 @@ export const IndirectAttainmentSection: React.FC<IndirectAttainmentSectionProps>
             <div className="flex-1 space-y-1">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#26332F]">
-                  INSUFFICIENT DATA / NOT CONFIGURED — Indirect Attainment
+                  NO SURVEY DATA YET
                 </h4>
                 <span className="rounded-full bg-[#EFEFEF] px-2 py-0.5 text-[10px] font-bold text-[#616B67] border border-[#D8DDD9]">
                   Not Configured
                 </span>
               </div>
               <p className="text-xs text-[#26332F] leading-relaxed">
-                NBA Tier-I accreditation requires formal indirect Course Outcome attainment assessment based on student course exit surveys, employer feedback, or alumni evaluations. Currently, <strong>no exit surveys or feedback records exist in the database</strong> for this subject.
+                NBA requires feedback from students (exit surveys, employer or alumni input) in addition to exam scores. No survey records exist for this subject yet.
               </p>
               <div className="mt-2 text-[11px] text-[#78847F] bg-white rounded-md p-2.5 border border-[#E3E7DE]">
-                <strong className="text-[#26332F]">Accreditation Guardrail:</strong> The system will NOT fabricate fake exit survey ratings or assume indirect compliance. In accordance with the Tier-I manual, indirect attainment will remain flagged as <code className="font-mono text-[#78847F]">INSUFFICIENT_DATA</code> until verified student survey forms are collected and uploaded.
+                <strong className="text-[#26332F]">Important:</strong> The system won&apos;t make up survey scores. This part stays marked as missing data until real survey responses are collected.
               </div>
               <div className="flex flex-wrap gap-2 pt-2">
                 <button
@@ -186,7 +188,7 @@ export const IndirectAttainmentSection: React.FC<IndirectAttainmentSectionProps>
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#185C4A] bg-white px-3 py-1.5 text-xs font-semibold text-[#185C4A] hover:bg-[#EAF3EF] transition-colors"
                   >
                     <MessageSquare className="h-3.5 w-3.5" />
-                    <span>Upload Student Exit Surveys to Evidence Vault</span>
+                    <span>Upload Exit Survey Data</span>
                   </button>
                 )}
               </div>
@@ -200,10 +202,10 @@ export const IndirectAttainmentSection: React.FC<IndirectAttainmentSectionProps>
               <CheckCircle2 className="h-5 w-5 shrink-0 text-[#185C4A] mt-0.5" />
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#185C4A]">
-                  Indirect Feedback Collected ({feedbackSurveys.length} survey responses)
+                  Survey Responses Collected ({feedbackSurveys.length})
                 </h4>
                 <p className="mt-1 text-xs text-[#26332F]">
-                  Average Survey Rating: <strong>{avgRating.toFixed(2)} / 5.0</strong> • Equivalent Attainment: <strong>Level {indirectAttainmentLevel} / 3.0</strong> ({((avgRating / 5.0) * 100).toFixed(1)}%)
+                  Average rating: <strong>{avgRating.toFixed(2)} / 5.0</strong> • Score level: <strong>Level {indirectAttainmentLevel} / 3.0</strong> ({((avgRating / 5.0) * 100).toFixed(1)}%)
                 </p>
               </div>
             </div>
@@ -217,10 +219,10 @@ export const IndirectAttainmentSection: React.FC<IndirectAttainmentSectionProps>
       {/* Methodology Formula Explanation */}
       <div className="rounded-xl border border-[#E3E7DE] bg-white p-5 shadow-xs">
         <h4 className="text-xs font-bold uppercase tracking-wider text-[#26332F] mb-1">
-          Combined Attainment Formula Specification
+          How the Score Is Calculated
         </h4>
         <p className="text-[11px] text-[#78847F] mb-4">
-          NBA Tier-I standard weighting methodology for continuous quality improvement
+          Standard NBA weighting of test scores and survey feedback
         </p>
 
         <div className="rounded-lg border border-[#E3E7DE] bg-[#F7F8F4] p-4 font-mono text-xs text-[#26332F]">
@@ -228,9 +230,9 @@ export const IndirectAttainmentSection: React.FC<IndirectAttainmentSectionProps>
             Overall CO Attainment = ({attainmentSettings.directWeightagePct}% &times; Direct_Attainment) + ({attainmentSettings.indirectWeightagePct}% &times; Indirect_Attainment)
           </div>
           <div className="text-[11px] text-[#78847F] mt-2 space-y-1">
-            <div>• Direct Assessment Weightage: <strong>{attainmentSettings.directWeightagePct}%</strong> (CIE internal tests, quizzes, assignments, SEE exams)</div>
-            <div>• Indirect Assessment Weightage: <strong>{attainmentSettings.indirectWeightagePct}%</strong> (End-of-semester course exit surveys)</div>
-            <div>• Status: {hasSurveys ? "Active combination enabled" : "Indirect component deferred due to missing survey records"}</div>
+            <div>• Test &amp; exam scores: <strong>{attainmentSettings.directWeightagePct}%</strong> (class tests, quizzes, assignments, semester exams)</div>
+            <div>• Survey feedback: <strong>{attainmentSettings.indirectWeightagePct}%</strong> (end-of-semester course exit surveys)</div>
+            <div>• Status: {hasSurveys ? "surveys included in score" : "waiting for survey data"}</div>
           </div>
         </div>
       </div>

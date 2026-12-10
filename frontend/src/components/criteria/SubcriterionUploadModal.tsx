@@ -151,7 +151,7 @@ export const SubcriterionUploadModal: React.FC<SubcriterionUploadModalProps> = (
         <div className="flex items-center justify-between border-b border-[#E3E7DE] px-5 py-4 bg-[#F7F8F4]">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#185C4A]">
-              Subcriterion Evidence Upload
+              Upload Document
             </span>
             <h3 className="text-sm font-bold text-[#26332F] mt-0.5">
               {subcriterionTitle}
@@ -183,10 +183,10 @@ export const SubcriterionUploadModal: React.FC<SubcriterionUploadModalProps> = (
                     <h4 className="font-bold text-[#26332F]">
                       {processedDoc.processing_status === "FAILED"
                         ? "Processing Failed"
-                        : "Extraction & AI Analysis Complete"}
+                        : "Uploaded & Analyzed"}
                     </h4>
                     <p className="text-[11px] text-[#78847F]">
-                      Status: <strong>{processedDoc.processing_status}</strong> • Auto-linked:{" "}
+                      Linked to:{" "}
                       <strong>
                         {processedDoc.linked_requirement_codes?.join(", ") || subcriterionCode}
                       </strong>
@@ -212,7 +212,7 @@ export const SubcriterionUploadModal: React.FC<SubcriterionUploadModalProps> = (
                   </p>
                   {(processedDoc.ai_analysis.missing_information?.length ?? 0) > 0 && (
                     <div className="text-[11px] text-[#9A6B1A]">
-                      <strong>Missing Items:</strong>{" "}
+                      <strong>Still needed:</strong>{" "}
                       {(processedDoc.ai_analysis.missing_information || []).join(", ")}
                     </div>
                   )}
@@ -247,7 +247,7 @@ export const SubcriterionUploadModal: React.FC<SubcriterionUploadModalProps> = (
                 />
                 <UploadCloud className="h-10 w-10 text-[#185C4A] mb-2" />
                 <p className="text-xs font-bold text-[#26332F]">
-                  Click to browse or drag and drop evidence files
+                  Click or drag files here
                 </p>
                 <p className="text-[11px] text-[#78847F] mt-1">
                   Supported formats: PDF, Excel (.xlsx, .xls), PNG, JPEG (Max 25MB)
@@ -289,7 +289,7 @@ export const SubcriterionUploadModal: React.FC<SubcriterionUploadModalProps> = (
               {isUploading && (
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px] text-[#78847F]">
-                    <span>Uploading & Queuing Extraction...</span>
+                    <span>Uploading...</span>
                     <span>{progress}%</span>
                   </div>
                   <div className="h-1.5 w-full bg-[#E3E7DE] rounded-full overflow-hidden">
@@ -303,7 +303,7 @@ export const SubcriterionUploadModal: React.FC<SubcriterionUploadModalProps> = (
 
               {/* Notice */}
               <div className="rounded-lg bg-[#F7F8F4] p-3 text-[11px] text-[#78847F] border border-[#E3E7DE]">
-                <strong className="text-[#26332F]">AI Workflow:</strong> Upon upload, the system extracts content, runs AI analysis for {subcriterionCode}, identifies missing information, and places the document in <em>Awaiting Faculty Review</em>.
+                <strong className="text-[#26332F]">What happens next:</strong> The system reads your file, checks it with AI, and flags anything missing. You can review it before it counts toward your score.
               </div>
             </>
           )}
@@ -334,7 +334,7 @@ export const SubcriterionUploadModal: React.FC<SubcriterionUploadModalProps> = (
               ) : (
                 <>
                   <UploadCloud className="h-3.5 w-3.5" />
-                  <span>Upload & Analyze</span>
+                  <span>Upload</span>
                 </>
               )}
             </button>

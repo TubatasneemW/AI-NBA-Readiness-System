@@ -29,3 +29,17 @@ venv/
 # OS files
 .DS_Store
 Thumbs.db
+# Local runtime artifacts
+nba_local.db
+document_storage/
+.env
+frontend/.env.local
+seed_demo_data*.py
+seed_final_demo.py
+start_local.py
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.next/
+

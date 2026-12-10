@@ -21,14 +21,14 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core.config import get_settings
 from app.db.session import get_db
-from app.models.phase4 import NBACriterion, NBARequirement, RequirementEvaluation, RequirementEvidence, Document
+from app.models.phase4 import NBACriterion, NBARequirement, RequirementEvaluation, Document
 from app.models.phase5 import Gap, CorrectiveAction
 from app.models.user import User
 from app.services.rag_service import retrieve_relevant_chunks

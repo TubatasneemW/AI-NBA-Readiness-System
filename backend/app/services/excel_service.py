@@ -13,12 +13,11 @@ import logging
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 import openpyxl
 from sqlalchemy.orm import Session
 
-from app.models.academic import Subject
 from app.models.curriculum import (
     AssessmentScheme,
     COPOMapping,

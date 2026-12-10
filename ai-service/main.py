@@ -62,6 +62,19 @@ class EntityExtractionRequest(BaseModel):
     target_criterion: str = "Criterion 3"
 
 
+def _run_endpoint(error_prefix: str, func):
+    """Run an endpoint handler, converting unexpected errors to HTTP 500."""
+    try:
+        return func()
+    except HTTPException:
+        raise
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"{error_prefix}: {str(error)}"
+        )
+
+
 # ============================================================
 # 3. HEALTH CHECK
 # ============================================================
@@ -236,18 +249,16 @@ def analyze_criterion4(request: CriterionRequest):
     This endpoint uses the student agent's criterion 4 analysis
     capabilities to explain results and identify evidence gaps.
     """
-    try:
-        data = _unwrap_payload(request.data)
-        result = analyze_criterion4_student_performance(data=data if data else None)
-        return {
-            "criterion": "Criterion 4",
-            "analysis": result
-        }
-    except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Criterion 4 AI analysis failed: {str(error)}"
-        )
+    result = _run_endpoint(
+        "Criterion 4 AI analysis failed",
+        lambda: analyze_criterion4_student_performance(
+            data=_unwrap_payload(request.data) or None
+        ),
+    )
+    return {
+        "criterion": "Criterion 4",
+        "analysis": result
+    }
 
 
 # ============================================================
@@ -262,18 +273,16 @@ def analyze_criterion5(request: CriterionRequest):
     The backend computes all deterministic scores (SFR, FQI, Cadre, Retention, Innovations, FDP, R&D).
     This endpoint explains findings and identifies evidence gaps.
     """
-    try:
-        data = _unwrap_payload(request.data)
-        result = analyze_faculty_information(data=data if data else None)
-        return {
-            "criterion": "Criterion 5",
-            "analysis": result
-        }
-    except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Criterion 5 AI analysis failed: {str(error)}"
-        )
+    result = _run_endpoint(
+        "Criterion 5 AI analysis failed",
+        lambda: analyze_faculty_information(
+            data=_unwrap_payload(request.data) or None
+        ),
+    )
+    return {
+        "criterion": "Criterion 5",
+        "analysis": result
+    }
 
 
 # ============================================================
@@ -288,22 +297,18 @@ def analyze_criterion6(request: CriterionRequest):
     The backend computes all deterministic scores for labs, maintenance,
     project lab, and safety measures (80 marks).
     """
-    try:
+    def _analyze():
         data = _unwrap_payload(request.data)
         # Support both Facilities (Tier-II) and legacy contributions fallback
         if "publications" in data or "patents" in data:
-            result = analyze_faculty_contributions(data=data)
-        else:
-            result = analyze_facilities_and_technical_support(data=data if data else None)
-        return {
-            "criterion": "Criterion 6",
-            "analysis": result
-        }
-    except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Criterion 6 AI analysis failed: {str(error)}"
-        )
+            return analyze_faculty_contributions(data=data)
+        return analyze_facilities_and_technical_support(data=data or None)
+
+    result = _run_endpoint("Criterion 6 AI analysis failed", _analyze)
+    return {
+        "criterion": "Criterion 6",
+        "analysis": result
+    }
 
 
 # ============================================================
@@ -315,18 +320,16 @@ def analyze_compliance_endpoint(request: CriterionRequest):
     """
     Run overall compliance analysis across all criteria.
     """
-    try:
-        data = _unwrap_payload(request.data)
-        result = analyze_compliance_gaps(department_data=data if data else None)
-        return {
-            "analysis_type": "compliance",
-            "analysis": result
-        }
-    except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Compliance analysis failed: {str(error)}"
-        )
+    result = _run_endpoint(
+        "Compliance analysis failed",
+        lambda: analyze_compliance_gaps(
+            department_data=_unwrap_payload(request.data) or None
+        ),
+    )
+    return {
+        "analysis_type": "compliance",
+        "analysis": result
+    }
 
 
 # ============================================================
@@ -338,18 +341,16 @@ def analyze_inspection_endpoint(request: CriterionRequest):
     """
     Run inspection readiness analysis.
     """
-    try:
-        data = _unwrap_payload(request.data)
-        result = run_virtual_inspection_audit(department_data=data if data else None)
-        return {
-            "analysis_type": "inspection_readiness",
-            "analysis": result
-        }
-    except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Inspection readiness analysis failed: {str(error)}"
-        )
+    result = _run_endpoint(
+        "Inspection readiness analysis failed",
+        lambda: run_virtual_inspection_audit(
+            department_data=_unwrap_payload(request.data) or None
+        ),
+    )
+    return {
+        "analysis_type": "inspection_readiness",
+        "analysis": result
+    }
 
 
 # ============================================================
@@ -361,18 +362,16 @@ def generate_report_endpoint(request: CriterionRequest):
     """
     Generate an accreditation readiness report.
     """
-    try:
-        data = _unwrap_payload(request.data)
-        result = generate_inspection_report(department_data=data if data else None)
-        return {
-            "analysis_type": "report",
-            "report": result
-        }
-    except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Report generation failed: {str(error)}"
-        )
+    result = _run_endpoint(
+        "Report generation failed",
+        lambda: generate_inspection_report(
+            department_data=_unwrap_payload(request.data) or None
+        ),
+    )
+    return {
+        "analysis_type": "report",
+        "report": result
+    }
 
 
 # ============================================================
@@ -387,19 +386,16 @@ def document_query_endpoint(request: DocumentQueryRequest):
     The backend PostgreSQL/pgvector RAG retrieves the passages.
     This endpoint uses the Document Agent to reason over them.
     """
-    try:
-        result = answer_document_query(
+    result = _run_endpoint(
+        "Document query failed",
+        lambda: answer_document_query(
             query=request.query,
             passages=request.passages,
             criterion_filter=request.criterion_filter,
             top_k=request.top_k
-        )
-        return result
-    except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Document query failed: {str(error)}"
-        )
+        ),
+    )
+    return result
 
 
 # ============================================================
@@ -411,17 +407,14 @@ def entity_extraction_endpoint(request: EntityExtractionRequest):
     """
     Extract structured entities from document text.
     """
-    try:
-        result = extract_structured_entities_from_document(
+    result = _run_endpoint(
+        "Entity extraction failed",
+        lambda: extract_structured_entities_from_document(
             document_text=request.document_text,
             target_criterion=request.target_criterion
-        )
-        return {
-            "target_criterion": request.target_criterion,
-            "extracted_entities": result
-        }
-    except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Entity extraction failed: {str(error)}"
-        )
+        ),
+    )
+    return {
+        "target_criterion": request.target_criterion,
+        "extracted_entities": result
+    }

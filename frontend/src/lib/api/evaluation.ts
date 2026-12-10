@@ -47,13 +47,13 @@ export async function getRequirementEvaluationsApi(
  */
 export async function getCriterionAutoContextApi(
   criterionCode: string,
-  department: string = "AIML",
+  department: string = "Computer Science & Engineering",
   academicYearId?: string
-): Promise<{ criterion_code: string; department: string; context: Record<string, any> }> {
+): Promise<{ criterion_code: string; department: string; context: Record<string, unknown> }> {
   const response = await apiClient.get<{
     criterion_code: string;
     department: string;
-    context: Record<string, any>;
+    context: Record<string, unknown>;
   }>(`/nba/criteria/${criterionCode}/auto-context`, {
     params: {
       department,

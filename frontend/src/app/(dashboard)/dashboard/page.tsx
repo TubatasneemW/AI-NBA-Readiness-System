@@ -136,9 +136,9 @@ export default function DashboardPage() {
       {/* 4.1 Dashboard Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[#26332F]">Executive Dashboard</h1>
+          <h1 className="text-xl font-bold text-[#26332F]">Dashboard</h1>
           <p className="text-xs text-[#78847F] mt-0.5">
-            AI-Driven NBA Tier-I UG Accreditation Readiness System
+            Your department&apos;s NBA accreditation readiness at a glance
           </p>
         </div>
 
@@ -150,7 +150,7 @@ export default function DashboardPage() {
             className="inline-flex items-center gap-2 rounded-lg bg-[#185C4A] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#124739] transition-colors cursor-pointer"
           >
             <ShieldCheck className="h-4 w-4" />
-            <span>CHECK OVERALL NBA READINESS</span>
+            <span>VIEW OVERALL READINESS</span>
           </button>
 
           <button
@@ -160,7 +160,7 @@ export default function DashboardPage() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3E7DE] bg-white px-3 py-2 text-xs font-semibold text-[#26332F] shadow-2xs hover:bg-[#F7F8F4] disabled:opacity-50 transition-colors cursor-pointer"
           >
             <RefreshCw className={`h-3.5 w-3.5 text-[#185C4A] ${loading ? "animate-spin" : ""}`} />
-            <span>Sync Twin</span>
+            <span>Refresh</span>
           </button>
         </div>
       </div>
@@ -223,10 +223,10 @@ export default function DashboardPage() {
       {/* 4.6 Additional Sections: Academic Resources & Completeness Indicators */}
       <div className="rounded-xl border border-[#E3E7DE] bg-white p-5 shadow-xs">
         <h3 className="text-sm font-bold text-[#26332F] mb-1">
-          Departmental Academic Resources & Data Completeness
+          Department Data Overview
         </h3>
         <p className="text-xs text-[#78847F] mb-4">
-          Underlying academic records powering statutory SAR evaluation models
+          Academic records used to evaluate your department&apos;s NBA readiness
         </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

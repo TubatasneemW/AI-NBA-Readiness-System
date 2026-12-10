@@ -40,7 +40,7 @@ export const ProcessingStatusBadge: React.FC<ProcessingStatusBadgeProps> = ({
       Icon = Clock;
       break;
     case "PROCESSING":
-      label = "Processing (OCR/RAG)";
+      label = "Processing";
       bgClass = "bg-[#EAF3EF] text-[#185C4A] border-[#BDD9CE]";
       Icon = Loader2;
       break;
@@ -50,7 +50,7 @@ export const ProcessingStatusBadge: React.FC<ProcessingStatusBadgeProps> = ({
       Icon = CheckCircle2;
       break;
     case "PROCESSED_PARTIAL":
-      label = "Processed (OCR Fallback)";
+      label = "Partially Processed";
       bgClass = "bg-[#FBF4E8] text-[#D99A35] border-[#F2DDB8]";
       Icon = AlertTriangle;
       break;

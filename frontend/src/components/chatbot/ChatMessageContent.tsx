@@ -143,7 +143,7 @@ export const ChatMessageContent: React.FC<ChatMessageContentProps> = ({ content,
   };
 
   for (let i = 0; i < rawLines.length; i++) {
-    let line = rawLines[i].trimEnd();
+    const line = rawLines[i].trimEnd();
 
     // Empty line separates blocks
     if (!line.trim()) {

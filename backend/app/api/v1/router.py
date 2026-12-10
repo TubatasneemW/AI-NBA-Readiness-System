@@ -26,6 +26,7 @@ from app.api.v1 import (
     faculty_data,
     gaps,
     health,
+    inspection,
     notifications,
     reports,
     requirements,
@@ -47,6 +48,7 @@ v1_router.include_router(documents.router)
 v1_router.include_router(analysis.router)
 v1_router.include_router(digital_twin.router)
 v1_router.include_router(gaps.router)
+v1_router.include_router(inspection.router)
 v1_router.include_router(reports.router)
 v1_router.include_router(notifications.router)
 v1_router.include_router(backups.router)

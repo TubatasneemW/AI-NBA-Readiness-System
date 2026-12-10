@@ -63,7 +63,7 @@ export const CriteriaStatusDoughnutChart: React.FC<CriteriaStatusDoughnutChartPr
             NBA Criteria Status Distribution
           </h3>
           <p className="text-xs text-[#78847F]">
-            Progression across statutory Tier-I criteria (C1 to C6)
+            Progress across all NBA criteria (C1 to C6)
           </p>
         </div>
       </div>
@@ -85,10 +85,13 @@ export const CriteriaStatusDoughnutChart: React.FC<CriteriaStatusDoughnutChartPr
               ))}
             </Pie>
             <Tooltip
-              formatter={(value: any, name: any) => [
-                `${value} Criteria (${((value / total) * 100).toFixed(0)}%)`,
-                name,
-              ]}
+              formatter={(value, name) => {
+                const numValue = Number(value ?? 0);
+                return [
+                  `${numValue} Criteria (${((numValue / total) * 100).toFixed(0)}%)`,
+                  String(name ?? ""),
+                ];
+              }}
               contentStyle={{
                 backgroundColor: "#FFFFFF",
                 border: "1px solid #E3E7DE",

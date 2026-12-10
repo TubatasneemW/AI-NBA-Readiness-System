@@ -153,9 +153,6 @@ export const CriterionReadinessPanels: React.FC<CriterionReadinessPanelsProps> =
                           </div>
                         )}
                         <div className="mt-1 flex items-center gap-2">
-                          <span className="font-mono text-[10px] text-[#438F83] bg-[#EAF3EF] px-1.5 py-0.5 rounded">
-                            Rule: {req.evaluation_rule_key}
-                          </span>
                           {req.is_mandatory && (
                             <span className="text-[10px] text-[#C65D55] font-semibold">
                               * Mandatory

@@ -51,7 +51,7 @@ export const DocumentMultiLinkModal: React.FC<DocumentMultiLinkModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedReqIds.length === 0) {
-      setErrorMsg("Please select at least one NBA subcriterion to link this document with.");
+      setErrorMsg("Please select at least one checkpoint to link this document to.");
       return;
     }
 

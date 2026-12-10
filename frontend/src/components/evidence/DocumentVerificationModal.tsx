@@ -34,12 +34,12 @@ export const DocumentVerificationModal: React.FC<DocumentVerificationModalProps>
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isUploader) {
-      setErrorMsg("Self-verification prohibited: You cannot verify evidence documents you personally uploaded.");
+      setErrorMsg("You can't verify a document you uploaded yourself.");
       return;
     }
 
     if (status === "REJECTED" && !rejectionReason.trim()) {
-      setErrorMsg("A rejection reason is required when rejecting evidence.");
+      setErrorMsg("Please give a reason for rejecting this document.");
       return;
     }
 
@@ -99,11 +99,7 @@ export const DocumentVerificationModal: React.FC<DocumentVerificationModalProps>
               <span className="font-semibold text-[#26332F] truncate max-w-xs">{document.original_filename}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#78847F]">SHA-256:</span>
-              <span className="font-mono text-[10px] text-[#78847F]">{document.sha256_hash.substring(0, 20)}...</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#78847F]">Faculty Confirmation:</span>
+              <span className="text-[#78847F]">Faculty review:</span>
               <span className="font-semibold text-[#185C4A]">{document.faculty_confirmation_status || "AWAITING_CONFIRMATION"}</span>
             </div>
           </div>
@@ -113,9 +109,9 @@ export const DocumentVerificationModal: React.FC<DocumentVerificationModalProps>
             <div className="flex items-start gap-2.5 rounded-lg border border-[#F4E1BE] bg-[#FDF6E9] p-3 text-xs text-[#9A6B1A]">
               <Info className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold">Self-Verification Prohibited</p>
+                <p className="font-bold">You can&apos;t verify your own upload</p>
                 <p className="mt-0.5 text-[11px]">
-                  NBA audit rules prohibit the HOD from verifying evidence they personally uploaded. Another authorized departmental reviewer or system administrator must verify this document.
+                  NBA rules don&apos;t allow the person who uploaded a file to also approve it. Another HOD reviewer or admin must verify this document.
                 </p>
               </div>
             </div>
@@ -131,7 +127,7 @@ export const DocumentVerificationModal: React.FC<DocumentVerificationModalProps>
           {/* Decision Selection */}
           <div className="space-y-2">
             <label className="block text-xs font-bold text-[#26332F]">
-              Verification Decision <span className="text-[#C65D55]">*</span>
+              Decision <span className="text-[#C65D55]">*</span>
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -145,7 +141,7 @@ export const DocumentVerificationModal: React.FC<DocumentVerificationModalProps>
                 } ${isUploader ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 <CheckCircle2 className="h-4 w-4" />
-                <span>Verify & Approve</span>
+                <span>Approve</span>
               </button>
 
               <button
@@ -159,7 +155,7 @@ export const DocumentVerificationModal: React.FC<DocumentVerificationModalProps>
                 } ${isUploader ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 <XCircle className="h-4 w-4" />
-                <span>Reject Evidence</span>
+                <span>Reject</span>
               </button>
             </div>
           </div>
@@ -167,13 +163,13 @@ export const DocumentVerificationModal: React.FC<DocumentVerificationModalProps>
           {/* Verification Remarks */}
           <div className="space-y-1">
             <label className="block text-xs font-semibold text-[#26332F]">
-              Verification Remarks {status === "VERIFIED" ? "(Optional)" : "(Internal)"}
+              Notes {status === "VERIFIED" ? "(optional)" : "(internal)"}
             </label>
             <textarea
               rows={2}
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
-              placeholder="e.g., Verified against departmental marksheets and curriculum syllabi for AY 2026-27."
+              placeholder="e.g., Checked against department marksheets for this year."
               disabled={isUploader}
               className="w-full rounded-lg border border-[#D1D8CD] p-2.5 text-xs text-[#26332F] focus:border-[#185C4A] focus:outline-hidden disabled:bg-gray-100"
             />
@@ -189,7 +185,7 @@ export const DocumentVerificationModal: React.FC<DocumentVerificationModalProps>
                 rows={2}
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
-                placeholder="Explain why this evidence fails NBA scrutiny and what corrections are required..."
+                placeholder="Explain what's wrong and what needs fixing..."
                 disabled={isUploader}
                 className="w-full rounded-lg border border-[#F1C8C4] p-2.5 text-xs text-[#26332F] focus:border-[#C65D55] focus:outline-hidden disabled:bg-gray-100"
               />
@@ -220,7 +216,7 @@ export const DocumentVerificationModal: React.FC<DocumentVerificationModalProps>
                   <span>Submitting...</span>
                 </>
               ) : (
-                <span>Confirm {status === "VERIFIED" ? "Verification" : "Rejection"}</span>
+                <span>{status === "VERIFIED" ? "Approve" : "Reject"}</span>
               )}
             </button>
           </div>

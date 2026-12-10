@@ -24,10 +24,10 @@ interface AIInspectionAssistantProps {
 }
 
 const SUGGESTED_QUESTIONS = [
-  "What evidence documents are linked to Course Outcomes attainment in C3?",
-  "Which requirements in C3 or C4 have missing or unverified evidence?",
-  "Explain the gap identified in faculty-to-student cadre ratio for C5.",
-  "Summarize the indirect attainment survey methodology reported for AIML-301.",
+  "What documents support our Course Outcome scores?",
+  "Which requirements are missing evidence?",
+  "What should we fix before the NBA visit?",
+  "Summarize our biggest readiness gaps.",
 ];
 
 export const AIInspectionAssistant: React.FC<AIInspectionAssistantProps> = ({
@@ -98,7 +98,7 @@ export const AIInspectionAssistant: React.FC<AIInspectionAssistantProps> = ({
     } catch (err: unknown) {
       console.warn("AI analysis failed or backend offline:", err);
       setAnalysisError(
-        "AI Analysis Service is currently unreachable or offline. Deterministic evaluations and inspection scores are fully preserved."
+        "The AI service is unavailable right now. Your scores and evaluations are safe."
       );
     } finally {
       setIsAnalyzing(false);
@@ -113,14 +113,9 @@ export const AIInspectionAssistant: React.FC<AIInspectionAssistantProps> = ({
           <ShieldCheck className="h-5 w-5 text-[#185C4A] shrink-0 mt-0.5" />
           <div className="text-xs text-[#26332F]">
             <strong className="text-[#185C4A] font-semibold">
-              Statutory NBA Rule Adherence:
+              AI suggestions only:
             </strong>{" "}
-            AI synthesis is strictly advisory and explanatory. AI output is stored as narrative
-            context on requirement evaluations and{" "}
-            <span className="font-semibold underline decoration-[#185C4A]">
-              never sets requirement compliance status or alters deterministic marks
-            </span>
-            .
+            The AI explains and advises — it never changes your scores or marks anything as compliant.
           </div>
         </div>
       </div>
@@ -132,11 +127,11 @@ export const AIInspectionAssistant: React.FC<AIInspectionAssistantProps> = ({
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-[#438F83]" />
               <h3 className="text-base font-bold text-[#26332F]">
-                AI &amp; RAG Inspection Assistant
+                AI Inspection Assistant
               </h3>
             </div>
             <p className="text-xs text-[#78847F] mt-0.5">
-              Query uploaded evidence documents, inspect semantic citations, and review advisory gap summaries
+              Ask questions about your uploaded documents and get gap suggestions
             </p>
           </div>
 
@@ -152,7 +147,7 @@ export const AIInspectionAssistant: React.FC<AIInspectionAssistantProps> = ({
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" />
-              Evidence RAG Search
+              Search Documents
             </button>
             <button
               type="button"
@@ -164,7 +159,7 @@ export const AIInspectionAssistant: React.FC<AIInspectionAssistantProps> = ({
               }`}
             >
               <Cpu className="h-3.5 w-3.5" />
-              Qualitative AI Synthesis
+              AI Gap Summary
             </button>
           </div>
         </div>
@@ -180,7 +175,7 @@ export const AIInspectionAssistant: React.FC<AIInspectionAssistantProps> = ({
                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="Ask a question or search uploaded evidence (e.g. CO attainment survey, faculty cadre)..."
+                  placeholder="Ask about your documents (e.g. CO survey, faculty cadre)..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => {
@@ -390,10 +385,10 @@ export const AIInspectionAssistant: React.FC<AIInspectionAssistantProps> = ({
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-[#185C4A]" />
                   <span className="font-semibold text-[#185C4A]">
-                    Deterministic Boundary Guarded:
+                    Scores unchanged —
                   </span>
                   <span className="text-[#26332F]">
-                    ai_drives_compliance is strictly {analysisResult.ai_drives_compliance ? "True" : "False"}.
+                    this AI summary is for guidance only
                   </span>
                 </div>
                 {analysisResult.execution_time_ms && (

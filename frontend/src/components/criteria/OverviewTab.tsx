@@ -12,7 +12,7 @@ import {
   Legend,
 } from "recharts";
 import { NBACriterion, NBARequirement, DocumentItem } from "@/types/criteria";
-import { CriterionReadinessAnalytics } from "@/types/digitalTwin";
+import { CriterionReadinessAnalytics, RequirementSummary } from "@/types/digitalTwin";
 import { SubcriterionDetail } from "@/constants/criteria";
 import { NBADisclaimer } from "@/components/common/NBADisclaimer";
 import {
@@ -73,7 +73,18 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     code: string;
     title: string;
   } | null>(null);
-  const [detailSubcriterion, setDetailSubcriterion] = useState<any | null>(null);
+  const [detailSubcriterion, setDetailSubcriterion] = useState<{
+    code: string;
+    num: string;
+    name: string;
+    max: number;
+    obtained: number;
+    isEvaluated: boolean;
+    status: string;
+    readinessPct: number | null;
+    requirement?: NBARequirement;
+    summary?: RequirementSummary;
+  } | null>(null);
   const [reviewDocument, setReviewDocument] = useState<DocumentItem | null>(null);
 
   const readiness = analytics?.readiness_percentage;
@@ -163,7 +174,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#438F83]">
-              <span>Tier-I Accreditation Core Criterion</span>
+              <span>NBA Criterion</span>
             </div>
             <h2 className="mt-0.5 text-lg font-bold text-[#26332F]">
               {criterionMeta.title}
@@ -192,7 +203,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               className="inline-flex items-center gap-2 rounded-lg bg-[#185C4A] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#124739] transition-colors cursor-pointer"
             >
               <ShieldCheck className="h-4 w-4" />
-              <span>Check C3 Readiness</span>
+              <span>Check Readiness</span>
             </button>
           </div>
         </div>
@@ -211,7 +222,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               {readiness !== null && readiness !== undefined ? `${readiness.toFixed(1)}%` : "Not Evaluated"}
             </span>
             <p className="mt-1 text-xs text-[#78847F]">
-              Statutory {criterionMeta.shortCode || "criterion"} compliance indicator
+              {criterionMeta.shortCode || "Criterion"} readiness score
             </p>
           </div>
         </div>
@@ -234,7 +245,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               )}
             </span>
             <p className="mt-1 text-xs text-[#78847F]">
-              Out of {maxMarks.toFixed(0)} statutory marks
+              Out of {maxMarks.toFixed(0)} total marks
             </p>
           </div>
         </div>
@@ -250,7 +261,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               {evaluatedCount} of {totalSubcriteria}
             </span>
             <p className="mt-1 text-xs text-[#78847F]">
-              Subcriteria evaluated in {criterionMeta.shortCode || "this criterion"}
+              Requirements evaluated in {criterionMeta.shortCode || "this criterion"}
             </p>
           </div>
         </div>
@@ -280,10 +291,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-sm font-bold text-[#26332F]">
-              {criterionMeta.shortCode || "Criterion"} Subcriteria Marks Distribution (Obtained vs Maximum)
+              {criterionMeta.shortCode || "Criterion"} Marks Earned vs Maximum
             </h3>
             <p className="text-xs text-[#78847F]">
-              Official NBA mark allocations based on deterministic rule execution
+              Marks earned based on NBA evaluation rules
             </p>
           </div>
         </div>
@@ -310,8 +321,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 stroke="#C2DFD7"
               />
               <Tooltip
-                formatter={(value: any, name: any) => [
-                  `${value} Marks`,
+                formatter={(value, name) => [
+                  `${value ?? 0} Marks`,
                   name === "obtained" ? "Marks Obtained" : "Maximum Marks",
                 ]}
                 contentStyle={{
@@ -340,14 +351,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <div className="mb-3 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-bold text-[#26332F]">
-              {criterionMeta.title} Subcriteria Checkpoints
+              {criterionMeta.title} Requirements
             </h3>
             <p className="text-xs text-[#78847F]">
-              Upload evidence directly or inspect evaluation details for each statutory checkpoint
+              Upload documents or view evaluation details for each requirement
             </p>
           </div>
           <span className="text-xs font-semibold text-[#185C4A] bg-[#EAF3EF] px-2.5 py-1 rounded-md border border-[#C2DFD7]">
-            8 Scored Checkpoints (120 Marks)
+            {totalSubcriteria} Requirements
           </span>
         </div>
 

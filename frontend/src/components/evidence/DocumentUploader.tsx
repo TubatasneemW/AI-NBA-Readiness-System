@@ -407,7 +407,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
             <>
               <UploadCloud className="h-3.5 w-3.5" />
               <span>
-                Upload {validFilesCount > 0 ? `(${validFilesCount}) File(s)` : "Evidence"}
+                Upload {validFilesCount > 0 ? `(${validFilesCount}) File(s)` : "Documents"}
               </span>
             </>
           )}

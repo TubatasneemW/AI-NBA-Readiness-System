@@ -18,7 +18,7 @@ All models support soft deletion.
 
 import uuid
 from datetime import date, datetime, timezone
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,

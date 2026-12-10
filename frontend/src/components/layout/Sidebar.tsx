@@ -35,25 +35,21 @@ export const Sidebar: React.FC = () => {
       code: "C3",
       name: "Teaching-Learning & Assessment",
       href: "/criteria/c3",
-      marks: "120M",
     },
     {
       code: "C4",
       name: "Students' Performance",
       href: "/criteria/c4",
-      marks: "120M",
     },
     {
       code: "C5",
-      name: "Faculty Information",
+      name: "Faculty Information & Contributions",
       href: "/criteria/c5",
-      marks: "100M",
     },
     {
       code: "C6",
-      name: "Faculty Contributions",
+      name: "Facilities & Technical Support",
       href: "/criteria/c6",
-      marks: "120M",
     },
   ];
 
@@ -66,7 +62,7 @@ export const Sidebar: React.FC = () => {
         </div>
         <div className="flex flex-col">
           <span className="text-sm font-bold tracking-tight text-white">
-            NBA Twin Readiness
+            NBA Readiness
           </span>
           <span className="text-[10px] font-medium tracking-wide text-emerald-200/80 uppercase">
             Accreditation Portal
@@ -78,10 +74,12 @@ export const Sidebar: React.FC = () => {
       <div className="bg-[#13493B] px-5 py-2.5 border-b border-[#21735D]">
         <div className="flex items-center gap-2">
           <Building2 className="h-3.5 w-3.5 text-emerald-300" />
-          <span className="text-xs font-semibold text-white">Dept. of AIML</span>
+          <span className="text-xs font-semibold text-white truncate">
+            Dept. of {user?.faculty_profile?.department?.replace("Computer Science & Engineering", "CSE") || "CSE"}
+          </span>
         </div>
         <div className="mt-0.5 text-[11px] text-emerald-200/70 pl-5.5">
-          AY 2026–2027 • Tier-I UG
+          AY 2026–27 • Undergraduate
         </div>
       </div>
 
@@ -115,7 +113,7 @@ export const Sidebar: React.FC = () => {
           >
             <div className="flex items-center gap-3">
               <FileText className="h-4 w-4" />
-              <span>Criteria Workspace</span>
+              <span>Accreditation Criteria</span>
             </div>
             {criteriaOpen ? (
               <ChevronDown className="h-3.5 w-3.5 text-emerald-300" />
@@ -142,9 +140,6 @@ export const Sidebar: React.FC = () => {
                     <span className="truncate">
                       <strong className="mr-1.5 text-emerald-200">{item.code}:</strong>
                       {item.name}
-                    </span>
-                    <span className="text-[10px] text-emerald-300/80 font-mono">
-                      {item.marks}
                     </span>
                   </Link>
                 );

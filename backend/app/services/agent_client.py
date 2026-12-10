@@ -119,11 +119,17 @@ AVAILABLE_AI_ENDPOINTS: dict[str, str] = {
     "DOCUMENT_QUERY": "/document/query",
 }
 
+# All criteria endpoints are live — C4, C5, C6 agents are implemented in ai-service/main.py
 _CRITERION_ENDPOINTS: dict[str, Optional[str]] = {
     "CRITERION_3": "/criterion3/analyze",
+    "CRITERION_3_WORKFLOW": "/criterion3/readiness-workflow",
     "CRITERION_4": "/criterion4/analyze",
     "CRITERION_5": "/criterion5/analyze",
     "CRITERION_6": "/criterion6/analyze",
+    "INSPECTION": "/inspection/analyze",
+    "REPORT": "/report/generate",
+    "COMPLIANCE": "/compliance/analyze",
+    "DOCUMENT_QUERY": "/document/query",
 }
 
 
@@ -280,9 +286,8 @@ def call_agent(request: AgentAnalysisRequest) -> AgentAnalysisResponse:
 
     if endpoint_path is None:
         reason = (
-            f"AI analysis for {criterion} is not yet implemented in the AI service. "
-            "C4, C5, and C6 agent endpoints do not exist. "
-            "The backend deterministic evaluation is still available."
+            f"AI analysis for {criterion} is not configured. "
+            "Ensure AI_SERVICE_BASE_URL is correct and the ai-service is running."
         )
         logger.info(
             "AgentClient: criterion %s has no endpoint — returning UNAVAILABLE.",
@@ -373,12 +378,37 @@ def call_agent(request: AgentAnalysisRequest) -> AgentAnalysisResponse:
         raw_analysis = body.get("analysis", "")
         return _parse_c3_text_response(raw_analysis, request, elapsed_ms)
 
-    # Handle C4, C5, C6 and other criteria text analysis responses
-    raw_analysis = body.get("analysis") or body.get("summary") or ""
+    # C4 / C5 / C6 and all other criteria — parse the "analysis" text field
+    # ai-service returns {"criterion": "Criterion N", "analysis": "<text>"}
+    raw_analysis = (
+        body.get("analysis")
+        or body.get("summary")
+        or body.get("report")       # /report/generate uses "report" key
+        or ""
+    )
     if raw_analysis:
-        return _parse_c3_text_response(str(raw_analysis), request, elapsed_ms)
+        # Reuse the same text-adapter; the criterion_code in the response is already correct
+        return AgentAnalysisResponse(
+            request_id=request.request_id,
+            correlation_id=request.correlation_id,
+            criterion_code=criterion,
+            status="SUCCESS",
+            summary=f"AI analysis completed for {criterion}.",
+            findings=[
+                AgentFinding(
+                    category="OBSERVATION",
+                    description=str(raw_analysis)[:4000],
+                    citation=None,
+                )
+            ],
+            recommended_actions=[],
+            confidence_score=None,
+            limitations=[],
+            execution_time_ms=elapsed_ms,
+            error=None,
+        )
 
-    # Generic structured handler for future criteria
+    # Fallback for any unexpected response shape
     return AgentAnalysisResponse(
         request_id=request.request_id,
         correlation_id=request.correlation_id,

@@ -21,7 +21,7 @@ export const NBADisclaimer: React.FC<NBADisclaimerProps> = ({
       >
         <Info className="h-3.5 w-3.5 text-[#438F83] shrink-0" />
         <span>
-          <strong>Advisory Notice:</strong> Internal readiness indicator based on deterministic rules. Not an official NBA accreditation score.
+          <strong>Note:</strong> These are internal readiness estimates, not an official NBA score.
         </span>
       </div>
     );
@@ -39,9 +39,9 @@ export const NBADisclaimer: React.FC<NBADisclaimerProps> = ({
       </div>
       <div className="text-xs leading-relaxed text-[#78847F]">
         <span className="font-semibold text-[#26332F]">
-          Institutional Compliance Disclaimer:
+          Disclaimer:
         </span>{" "}
-        Readiness percentages and marks displayed within this system are internal readiness indicators derived strictly from deterministic rule evaluations and uploaded evidence documents. They do not constitute an official National Board of Accreditation (NBA) accreditation score or committee determination.
+        The scores and percentages shown here are internal estimates based on your uploaded evidence and department records. They are meant to help you prepare — they are not an official NBA accreditation result.
       </div>
     </div>
   );

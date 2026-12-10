@@ -870,6 +870,40 @@ def list_requirement_evidence(
     )
 
 
+@router.delete(
+    "/requirements/{requirement_id}/evidence/{evidence_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Unlink an evidence document from a requirement",
+)
+def unlink_evidence(
+    requirement_id: uuid.UUID,
+    evidence_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRoleName.HOD.value, UserRoleName.FACULTY.value)),
+):
+    """
+    Remove a document-requirement evidence link.
+    Does NOT delete the document itself — only the association is removed.
+    HOD or ADMIN authorization required.
+    """
+    link = (
+        db.query(RequirementEvidence)
+        .filter(
+            RequirementEvidence.id == evidence_id,
+            RequirementEvidence.requirement_id == requirement_id,
+        )
+        .first()
+    )
+    if not link:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Evidence link not found for this requirement.",
+        )
+    db.delete(link)
+    db.commit()
+    # 204 No Content — no response body
+
+
 # ---------------------------------------------------------------------------
 # Independent Document Lifecycle: Verification & Confirmation
 # ---------------------------------------------------------------------------

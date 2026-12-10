@@ -168,7 +168,7 @@ export const InspectionOverviewSection: React.FC<InspectionOverviewSectionProps>
         <div className="mt-4 rounded-lg bg-white/80 p-2.5 text-[11px] text-[#78847F] border border-[#C2DFD7] flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0 text-[#9A6B1A]" />
           <span>
-            <strong>IMPORTANT DISCLAIMER:</strong> This is an internal mock readiness assessment environment powered by deterministic business rules. It does <strong>not</strong> constitute an official NBA accreditation inspection or guarantee eventual accreditation results.
+            <strong>Note:</strong> This is a practice readiness check, not an official NBA inspection. It does <strong>not</strong> guarantee accreditation results.
           </span>
         </div>
 

@@ -335,7 +335,7 @@ export const AssessmentCOMappingForm: React.FC<AssessmentCOMappingFormProps> = (
       <div className="flex items-center justify-between border-t border-[#E3E7DE] pt-4">
         <div className="flex items-center gap-2 text-[11px] text-[#78847F]">
           <Info className="h-3.5 w-3.5" />
-          <span>You can also upload official printed question papers in Evidence Upload.</span>
+          <span>You can also upload official printed question papers in the Documents tab.</span>
         </div>
 
         <div className="flex items-center gap-3">

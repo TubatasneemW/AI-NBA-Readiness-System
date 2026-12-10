@@ -645,9 +645,103 @@ def list_student_marks(
     return [StudentAssessmentMarkResponse.model_validate(m) for m in marks]
 
 
-# =============================================================================
-# Attendance Records
-# =============================================================================
+@router.post(
+    "/subjects/{subject_id}/marks/bulk",
+    response_model=List[StudentAssessmentMarkResponse],
+    status_code=status.HTTP_201_CREATED,
+    summary="Bulk-record student marks for a subject in one request",
+)
+def bulk_record_student_marks(
+    subject_id: uuid.UUID,
+    payload: List[StudentAssessmentMarkCreate],
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> List[StudentAssessmentMarkResponse]:
+    """
+    Submit marks for every student in a class roster in a single HTTP call.
+
+    Rules:
+    - Each entry is validated against its AssessmentScheme.max_marks.
+    - Existing (student, scheme) pairs are skipped — idempotent and safe to retry.
+    - All valid inserts are committed in one transaction.
+    - Returns the list of newly inserted records (skipped duplicates are not returned).
+    """
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Payload list is empty.",
+        )
+    subject = verify_subject_faculty_or_admin(subject_id, current_user, db, require_write_permission=True)
+
+    scheme_ids = {item.assessment_scheme_id for item in payload}
+    schemes = {
+        s.id: s
+        for s in db.query(AssessmentScheme)
+        .filter(AssessmentScheme.id.in_(scheme_ids), AssessmentScheme.subject_id == subject.id)
+        .all()
+    }
+
+    student_ids = {item.student_id for item in payload}
+    student_set = {
+        s.id
+        for s in db.query(Student).filter(Student.id.in_(student_ids)).all()
+    }
+
+    inserted: list[StudentAssessmentMark] = []
+    validation_errors: list[str] = []
+
+    for item in payload:
+        scheme = schemes.get(item.assessment_scheme_id)
+        if not scheme:
+            validation_errors.append(
+                f"Assessment scheme {item.assessment_scheme_id} not found for this subject."
+            )
+            continue
+        if item.student_id not in student_set:
+            validation_errors.append(f"Student {item.student_id} not found.")
+            continue
+        if item.marks_obtained > scheme.max_marks:
+            validation_errors.append(
+                f"Student {item.student_id}: marks {item.marks_obtained} exceed "
+                f"max {scheme.max_marks} for scheme '{scheme.name}'."
+            )
+            continue
+
+        # Idempotent — skip existing records rather than 409-ing the whole batch
+        existing = (
+            db.query(StudentAssessmentMark)
+            .filter(
+                StudentAssessmentMark.student_id == item.student_id,
+                StudentAssessmentMark.assessment_scheme_id == scheme.id,
+            )
+            .first()
+        )
+        if existing:
+            continue
+
+        mark = StudentAssessmentMark(
+            student_id=item.student_id,
+            subject_id=subject.id,
+            assessment_scheme_id=scheme.id,
+            marks_obtained=item.marks_obtained,
+            max_marks=scheme.max_marks,
+            is_absent=item.is_absent,
+        )
+        db.add(mark)
+        inserted.append(mark)
+
+    if validation_errors and not inserted:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"message": "All entries failed validation.", "errors": validation_errors},
+        )
+
+    db.commit()
+    for m in inserted:
+        db.refresh(m)
+
+    return [StudentAssessmentMarkResponse.model_validate(m) for m in inserted]
+
 
 @router.post(
     "/subjects/{subject_id}/attendance",
@@ -717,6 +811,94 @@ def list_attendance(
     verify_subject_faculty_or_admin(subject_id, current_user, db)
     records = db.query(AttendanceRecord).filter(AttendanceRecord.subject_id == subject_id).all()
     return [AttendanceRecordResponse.model_validate(r) for r in records]
+
+
+@router.post(
+    "/subjects/{subject_id}/attendance/bulk",
+    response_model=List[AttendanceRecordResponse],
+    status_code=status.HTTP_201_CREATED,
+    summary="Bulk-record attendance for all students in a subject",
+)
+def bulk_record_attendance(
+    subject_id: uuid.UUID,
+    payload: List[AttendanceRecordCreate],
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> List[AttendanceRecordResponse]:
+    """
+    Submit attendance records for every student in a class in one call.
+
+    Rules:
+    - classes_attended must not exceed classes_held for each entry.
+    - Existing (student, subject, academic_year) records are skipped — idempotent.
+    - All valid inserts are committed in one transaction.
+    """
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Payload list is empty.",
+        )
+    subject = verify_subject_faculty_or_admin(subject_id, current_user, db, require_write_permission=True)
+
+    student_ids = {item.student_id for item in payload}
+    student_set = {
+        s.id
+        for s in db.query(Student).filter(Student.id.in_(student_ids)).all()
+    }
+
+    inserted: list[AttendanceRecord] = []
+    validation_errors: list[str] = []
+
+    for item in payload:
+        if item.student_id not in student_set:
+            validation_errors.append(f"Student {item.student_id} not found.")
+            continue
+        if item.classes_attended > item.classes_held:
+            validation_errors.append(
+                f"Student {item.student_id}: classes_attended ({item.classes_attended}) "
+                f"exceeds classes_held ({item.classes_held})."
+            )
+            continue
+
+        existing = (
+            db.query(AttendanceRecord)
+            .filter(
+                AttendanceRecord.student_id == item.student_id,
+                AttendanceRecord.subject_id == subject.id,
+                AttendanceRecord.academic_year_id == item.academic_year_id,
+            )
+            .first()
+        )
+        if existing:
+            continue
+
+        pct = (
+            round((item.classes_attended / item.classes_held) * 100.0, 2)
+            if item.classes_held > 0
+            else 0.0
+        )
+        record = AttendanceRecord(
+            student_id=item.student_id,
+            subject_id=subject.id,
+            academic_year_id=item.academic_year_id,
+            classes_held=item.classes_held,
+            classes_attended=item.classes_attended,
+            attendance_percentage=pct,
+        )
+        db.add(record)
+        inserted.append(record)
+
+    if validation_errors and not inserted:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"message": "All entries failed validation.", "errors": validation_errors},
+        )
+
+    db.commit()
+    for r in inserted:
+        db.refresh(r)
+
+    return [AttendanceRecordResponse.model_validate(r) for r in inserted]
 
 
 # =============================================================================

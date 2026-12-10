@@ -34,13 +34,13 @@ export const SubcriteriaTab: React.FC<SubcriteriaTabProps> = ({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-bold text-[#26332F]">NBA Subcriteria & Requirements</h3>
+          <h3 className="text-sm font-bold text-[#26332F]">Requirements</h3>
           <p className="mt-0.5 text-xs text-[#78847F]">
-            Configured deterministic audit checkpoints and compliance rules
+            What will be evaluated for this criterion
           </p>
         </div>
         <div className="text-xs text-[#78847F]">
-          Total Checkpoints:{" "}
+          Total Requirements:{" "}
           <strong className="text-[#26332F]">
             {hasBackendReqs ? activeBackendReqs.length : confirmedSubcriteria.length}
           </strong>
@@ -52,7 +52,7 @@ export const SubcriteriaTab: React.FC<SubcriteriaTabProps> = ({
           <thead className="border-b border-[#E3E7DE] bg-[#F7F8F4] text-[#78847F]">
             <tr>
               <th className="py-3 px-4 font-semibold">Code</th>
-              <th className="py-3 px-4 font-semibold">Subcriterion Requirement</th>
+              <th className="py-3 px-4 font-semibold">Requirement</th>
               <th className="py-3 px-4 font-semibold text-center">Weightage</th>
               <th className="py-3 px-4 font-semibold">Evaluation Status</th>
               <th className="py-3 px-4 font-semibold">Evidence Status</th>
@@ -75,9 +75,6 @@ export const SubcriteriaTab: React.FC<SubcriteriaTabProps> = ({
                           </div>
                         )}
                         <div className="mt-1 flex items-center gap-2">
-                          <span className="font-mono text-[10px] text-[#438F83] bg-[#EAF3EF] px-1.5 py-0.5 rounded">
-                            Rule: {req.evaluation_rule_key}
-                          </span>
                           {req.is_mandatory && (
                             <span className="text-[10px] text-[#C65D55] font-semibold">
                               * Mandatory
@@ -99,7 +96,7 @@ export const SubcriteriaTab: React.FC<SubcriteriaTabProps> = ({
                         {summary?.has_evidence ? (
                           <div className="flex items-center gap-1.5 text-xs text-[#185C4A] font-medium">
                             <Check className="h-3.5 w-3.5" />
-                            <span>{summary.evidence_count} Proof(s) Linked</span>
+                            <span>{summary.evidence_count} Document(s) Linked</span>
                           </div>
                         ) : (
                           <span className="text-xs text-[#78847F]">No Evidence</span>
@@ -161,7 +158,7 @@ export const SubcriteriaTab: React.FC<SubcriteriaTabProps> = ({
       <div className="flex items-center gap-2 p-3 bg-[#F7F8F4] border border-[#E3E7DE] rounded-lg text-xs text-[#78847F]">
         <ShieldCheck className="h-4 w-4 text-[#185C4A] shrink-0" />
         <span>
-          Subcriteria weightages and mandatory flags adhere strictly to NBA Tier-I UG accreditation parameters.
+          Marks and mandatory requirements follow the official NBA guidelines.
         </span>
       </div>
     </div>

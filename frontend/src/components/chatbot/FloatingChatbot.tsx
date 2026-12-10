@@ -58,15 +58,15 @@ export const FloatingChatbot: React.FC = () => {
     ? "C6"
     : undefined;
 
+  const CRITERION_LABELS: Record<string, string> = {
+    C3: "Criterion 3: Course Outcomes & Program Outcomes (120 marks)",
+    C4: "Criterion 4: Students' Performance (150 marks)",
+    C5: "Criterion 5: Faculty Information & Contributions (200 marks)",
+    C6: "Criterion 6: Facilities & Technical Support (80 marks)",
+  };
   const criterionLabel = currentCriterion
-    ? currentCriterion === "C3"
-      ? "Criterion 3: Course Outcomes & Program Outcomes (120M)"
-      : currentCriterion === "C4"
-      ? "Criterion 4: Students' Performance (150M)"
-      : currentCriterion === "C5"
-      ? "Criterion 5: Faculty Information & Contributions (200M)"
-      : "Criterion 6: Facilities & Technical Support (80M)"
-    : "Institutional Digital Twin (550 Statutory Marks)";
+    ? CRITERION_LABELS[currentCriterion]
+    : "Whole Institution (550 marks)";
 
   // Starter questions from Phase 4 specification
   const suggestedQuestions = [
@@ -186,12 +186,12 @@ export const FloatingChatbot: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-xs font-bold tracking-wide flex items-center gap-1.5">
-                  NBA Accreditation Assistant
+                  NBA Help Assistant
                   <span className="rounded bg-[#21735D] px-1.5 py-0.2 text-[9px] font-semibold text-emerald-200 uppercase">
-                    Tier-II
+                    2025 Manual
                   </span>
                 </h3>
-                <p className="text-[10px] text-[#A3D9CE]">January 2025 Manual • Groq & RAG Grounded</p>
+                <p className="text-[10px] text-[#A3D9CE]">Based on the NBA manual &amp; your department&apos;s data</p>
               </div>
             </div>
             <div className="flex items-center gap-1">
@@ -237,12 +237,12 @@ export const FloatingChatbot: React.FC = () => {
                     <span>Accreditation Intelligence Assistant</span>
                   </div>
                   <p className="text-xs text-[#26332F] leading-relaxed">
-                    I am grounded in the <strong>January 2025 NBA UG Engineering Tier-II SAR Manual</strong> and your department's live accreditation database.
+                    I am grounded in the <strong>January 2025 NBA UG Engineering Tier-II SAR Manual</strong> and your department&apos;s live accreditation database.
                   </p>
                   <div className="mt-2 text-[11px] text-[#78847F] space-y-1">
-                    <div>• <strong>Criteria 3, 4, 5, 6:</strong> 550 total statutory marks</div>
-                    <div>• <strong>Deterministic Safety:</strong> Official numbers originate strictly from the Python calculation engine</div>
-                    <div>• <strong>Evidence & Gaps:</strong> Live tracking of vault documents, audit gaps, and corrective actions</div>
+                    <div>• <strong>Criteria 3–6:</strong> 550 total marks</div>
+                    <div>• <strong>Accurate numbers:</strong> Official figures come from the calculation engine, not guesses</div>
+                    <div>• <strong>Evidence & gaps:</strong> Live tracking of uploaded documents and what is still missing</div>
                   </div>
                 </div>
 
@@ -294,7 +294,7 @@ export const FloatingChatbot: React.FC = () => {
                           ) : (
                             <>
                               <ShieldCheck className="h-3 w-3 text-[#185C4A]" />
-                              <span className="font-semibold text-[#185C4A]">Verified Deterministic Engine</span>
+                              <span className="font-semibold text-[#185C4A]">Verified calculation</span>
                             </>
                           )}
                         </div>
@@ -352,7 +352,7 @@ export const FloatingChatbot: React.FC = () => {
                                     <div className="text-[#78847F] font-medium">{src.section}</div>
                                   )}
                                   <div className="mt-1 text-[#26332F] italic bg-white p-1.5 rounded border border-[#EBEFE8]">
-                                    "{src.snippet}"
+                                    &ldquo;{src.snippet}&rdquo;
                                   </div>
                                 </div>
                               ))}
@@ -369,7 +369,7 @@ export const FloatingChatbot: React.FC = () => {
             {isLoading && (
               <div className="flex items-center gap-2 text-xs text-[#78847F] bg-white border border-[#E3E7DE] rounded-xl px-3.5 py-2.5 w-max shadow-2xs">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-[#185C4A]" />
-                <span>Consulting Tier-II manual & live department records...</span>
+                <span>Checking the NBA manual &amp; your department data...</span>
               </div>
             )}
             <div ref={messagesEndRef} />
@@ -387,7 +387,7 @@ export const FloatingChatbot: React.FC = () => {
               type="text"
               value={inputMessage}
               onChange={(e) => setInputMessage(e.target.value)}
-              placeholder="Ask about Tier-II readiness, gaps, formulas..."
+              placeholder="Ask about readiness, gaps, or scores..."
               className="flex-1 rounded-lg border border-[#D1D8CD] px-3 py-2 text-xs focus:border-[#185C4A] focus:outline-hidden bg-[#FBFDFB]"
               disabled={isLoading}
             />

@@ -13,12 +13,11 @@ import hashlib
 import json
 import os
 import shutil
-import tarfile
 import uuid
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
@@ -108,8 +107,7 @@ class BackupService:
         }
 
         # Build structured data dump
-        from app.models.academic import AcademicYear, Subject
-        from app.models.faculty import FacultyProfile
+        from app.models.academic import AcademicYear
         from app.models.phase4 import Document, NBACriterion, NBARequirement, RequirementEvaluation
         from app.models.phase5 import CorrectiveAction, Gap
 

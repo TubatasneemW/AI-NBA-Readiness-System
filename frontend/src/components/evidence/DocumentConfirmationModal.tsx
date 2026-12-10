@@ -62,7 +62,7 @@ export const DocumentConfirmationModal: React.FC<DocumentConfirmationModalProps>
           <div className="flex items-center gap-2 text-[#185C4A]">
             <FileCheck className="h-5 w-5" />
             <h3 className="text-sm font-bold text-[#26332F]">
-              Faculty Attestation & Confirmation
+              Review & Confirm Document
             </h3>
           </div>
           <button
@@ -97,7 +97,7 @@ export const DocumentConfirmationModal: React.FC<DocumentConfirmationModalProps>
           {/* Status Choice */}
           <div className="space-y-2">
             <label className="block text-xs font-bold text-[#26332F]">
-              Faculty Confirmation Decision <span className="text-[#C65D55]">*</span>
+              Your decision <span className="text-[#C65D55]">*</span>
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -110,7 +110,7 @@ export const DocumentConfirmationModal: React.FC<DocumentConfirmationModalProps>
                 }`}
               >
                 <CheckCircle className="h-4 w-4" />
-                <span>Confirm & Attest</span>
+                <span>Looks good — confirm</span>
               </button>
 
               <button
@@ -131,7 +131,7 @@ export const DocumentConfirmationModal: React.FC<DocumentConfirmationModalProps>
           {/* Notes */}
           <div className="space-y-1">
             <label className="block text-xs font-semibold text-[#26332F]">
-              Attestation Notes / Discrepancy Details
+              Notes
             </label>
             <textarea
               rows={3}
@@ -139,15 +139,15 @@ export const DocumentConfirmationModal: React.FC<DocumentConfirmationModalProps>
               onChange={(e) => setNotes(e.target.value)}
               placeholder={
                 status === "CONFIRMED"
-                  ? "e.g., Confirmed that student marks and CO mappings match the official evaluation ledger."
-                  : "Detail any missing records, calculation errors, or revisions required..."
+                  ? "e.g., Checked that marks and CO mappings match the official records."
+                  : "What's missing or wrong? What needs to be fixed..."
               }
               className="w-full rounded-lg border border-[#D1D8CD] p-2.5 text-xs text-[#26332F] focus:border-[#185C4A] focus:outline-hidden"
             />
           </div>
 
           <p className="text-[11px] text-[#78847F] leading-relaxed">
-            Faculty confirmation records your digital attestation under institutional NBA accreditation protocol. This status remains distinct from administrative HOD verification.
+            Your confirmation is recorded with your name and the date. The HOD still reviews it separately afterward.
           </p>
 
           {/* Actions */}
@@ -170,7 +170,7 @@ export const DocumentConfirmationModal: React.FC<DocumentConfirmationModalProps>
                   <span>Submitting...</span>
                 </>
               ) : (
-                <span>Submit Attestation</span>
+                <span>Submit</span>
               )}
             </button>
           </div>

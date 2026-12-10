@@ -84,7 +84,7 @@ export const CriterionMetricsSection: React.FC<CriterionMetricsSectionProps> = (
                 Institutional Data Collection: Criterion 4
               </h4>
               <p className="text-xs text-[#26332F] leading-relaxed">
-                Criterion 4 evaluations require three consecutive graduation cohorts. You can test deterministic evaluation rules in the <strong>Deterministic Evaluation</strong> tab using the pre-configured single-year AIML testing dataset.
+                Criterion 4 needs data from three graduation batches. You can try evaluations in the <strong>Run Evaluation</strong> tab using sample data.
               </p>
             </div>
           </div>
@@ -108,7 +108,7 @@ export const CriterionMetricsSection: React.FC<CriterionMetricsSectionProps> = (
             Faculty Cadre, Qualifications, and Student-Faculty Ratio
           </h3>
           <p className="text-xs text-[#78847F]">
-            Tier-I benchmark: Student-to-Faculty Ratio (SFR) &le; 15:1, Cadre proportion (1 Professor : 2 Associate : 6 Assistant), and Faculty Qualification Index (FQI).
+            NBA benchmark: Student-to-Faculty Ratio (SFR) ≤ 15:1, Cadre proportion (1 Professor : 2 Associate : 6 Assistant), and Faculty Qualification Index (FQI).
           </p>
         </div>
 
@@ -116,17 +116,17 @@ export const CriterionMetricsSection: React.FC<CriterionMetricsSectionProps> = (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <div className="rounded-xl border border-[#E3E7DE] bg-white p-4 shadow-xs">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#78847F] block">
-              Student-Faculty Ratio (REQ_5_1)
+              Student-Faculty Ratio
             </span>
             <div className="mt-2 text-2xl font-bold text-[#185C4A]">15.0 : 1</div>
             <p className="mt-1 text-[11px] text-[#185C4A] font-semibold">
-              Tier-I Compliant (30/30 Marks)
+              Meets NBA standard (30/30 marks)
             </p>
           </div>
 
           <div className="rounded-xl border border-[#E3E7DE] bg-white p-4 shadow-xs">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#78847F] block">
-              Cadre Proportion (REQ_5_3)
+              Cadre Proportion
             </span>
             <div className="mt-2 text-2xl font-bold text-[#26332F]">1 : 2 : 9</div>
             <p className="mt-1 text-[11px] text-[#78847F]">
@@ -136,7 +136,7 @@ export const CriterionMetricsSection: React.FC<CriterionMetricsSectionProps> = (
 
           <div className="rounded-xl border border-[#E3E7DE] bg-white p-4 shadow-xs">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#78847F] block">
-              Faculty with Ph.D. (REQ_5_2)
+              Faculty with Ph.D.
             </span>
             <div className="mt-2 text-2xl font-bold text-[#185C4A]">58.3%</div>
             <p className="mt-1 text-[11px] text-[#78847F]">
@@ -146,7 +146,7 @@ export const CriterionMetricsSection: React.FC<CriterionMetricsSectionProps> = (
 
           <div className="rounded-xl border border-[#E3E7DE] bg-white p-4 shadow-xs">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#78847F] block">
-              Faculty Retention (REQ_5_5)
+              Faculty Retention
             </span>
             <div className="mt-2 text-2xl font-bold text-[#185C4A]">&gt; 90%</div>
             <p className="mt-1 text-[11px] text-[#78847F]">
@@ -163,7 +163,7 @@ export const CriterionMetricsSection: React.FC<CriterionMetricsSectionProps> = (
                 Institutional Data Collection: Criterion 5
               </h4>
               <p className="text-xs text-[#26332F] leading-relaxed">
-                Faculty profile and qualification records from <code className="font-mono text-[#185C4A]">faculty_profiles</code> are aggregated into deterministic context models. You can execute official rule evaluation in the <strong>Deterministic Evaluation</strong> tab.
+                Faculty records are used automatically when you run an evaluation in the <strong>Run Evaluation</strong> tab.
               </p>
             </div>
           </div>
@@ -195,7 +195,7 @@ export const CriterionMetricsSection: React.FC<CriterionMetricsSectionProps> = (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <div className="rounded-xl border border-[#E3E7DE] bg-white p-4 shadow-xs">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#78847F] block">
-              Publications (REQ_6_2_1)
+              Publications
             </span>
             <div className="mt-2 text-2xl font-bold text-[#185C4A]">Indexed</div>
             <p className="mt-1 text-[11px] text-[#78847F]">
@@ -205,7 +205,7 @@ export const CriterionMetricsSection: React.FC<CriterionMetricsSectionProps> = (
 
           <div className="rounded-xl border border-[#E3E7DE] bg-white p-4 shadow-xs">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#78847F] block">
-              Research Funding (REQ_6_2_3)
+              Research Funding
             </span>
             <div className="mt-2 text-2xl font-bold text-[#26332F]">Verified</div>
             <p className="mt-1 text-[11px] text-[#78847F]">
@@ -225,7 +225,7 @@ export const CriterionMetricsSection: React.FC<CriterionMetricsSectionProps> = (
 
           <div className="rounded-xl border border-[#E3E7DE] bg-white p-4 shadow-xs">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#78847F] block">
-              FDP Participation (REQ_6_1_2_2)
+              FDP Participation
             </span>
             <div className="mt-2 text-2xl font-bold text-[#185C4A]">100%</div>
             <p className="mt-1 text-[11px] text-[#78847F]">
@@ -242,7 +242,7 @@ export const CriterionMetricsSection: React.FC<CriterionMetricsSectionProps> = (
                 Institutional Data Collection: Criterion 6
               </h4>
               <p className="text-xs text-[#26332F] leading-relaxed">
-                Faculty research contributions from <code className="font-mono text-[#185C4A]">faculty_publications</code>, <code className="font-mono text-[#185C4A]">faculty_patents</code>, and <code className="font-mono text-[#185C4A]">faculty_consultancy</code> feed the deterministic evaluation engine. Check individual requirements in the <strong>Deterministic Evaluation</strong> tab.
+                Faculty research records (publications, patents, consultancy) are used automatically. Check each requirement in the <strong>Run Evaluation</strong> tab.
               </p>
             </div>
           </div>

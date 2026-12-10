@@ -5,10 +5,7 @@ import { OverviewTab } from "./OverviewTab";
 import { SubcriteriaTab } from "./SubcriteriaTab";
 import { EvidenceTab } from "./EvidenceTab";
 import { EvaluationHistoryTab } from "./EvaluationHistoryTab";
-import { AcademicCalculationsTab } from "./AcademicCalculationsTab";
-import { C4CalculationsTab } from "./C4CalculationsTab";
-import { C5CalculationsTab } from "./C5CalculationsTab";
-import { C6CalculationsTab } from "./C6CalculationsTab";
+import { CriterionCalculationsTab } from "./CriterionCalculationsTab";
 import { NBACriterion, NBARequirement, RequirementEvaluation, DocumentItem } from "@/types/criteria";
 import { CriterionReadinessAnalytics } from "@/types/digitalTwin";
 import { SubcriterionDetail } from "@/constants/criteria";
@@ -56,14 +53,11 @@ export const CriterionWorkspace: React.FC<CriterionWorkspaceProps> = ({
     { id: "overview", label: "Overview", icon: LayoutGrid },
     {
       id: "calculations",
-      label:
-        criterionMeta.code === "CRITERION_3"
-          ? "Academic Calculations & Attainment"
-          : "Calculations & Evaluation",
+      label: "Scores & Calculations",
       icon: Calculator,
     },
-    { id: "subcriteria", label: "Subcriteria & Checkpoints", icon: ListChecks },
-    { id: "evidence", label: "Evidence Vault", icon: FileText },
+    { id: "subcriteria", label: "Requirements", icon: ListChecks },
+    { id: "evidence", label: "Documents", icon: FileText },
     { id: "history", label: "Evaluation History", icon: History },
   ] as const;
 
@@ -79,7 +73,7 @@ export const CriterionWorkspace: React.FC<CriterionWorkspaceProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#438F83]">
-                  NBA Tier-I Criterion
+                  NBA Criterion
                 </span>
                 <span className="text-xs text-[#78847F]">•</span>
                 <span className="text-xs font-semibold text-[#185C4A]">
@@ -90,14 +84,14 @@ export const CriterionWorkspace: React.FC<CriterionWorkspaceProps> = ({
                 {criterionMeta.title}
               </h2>
               <p className="mt-1 text-xs text-[#78847F]">
-                Department of AIML • Academic Cycle 2026–2027
+                {department ? `Department of ${department}` : "Your Department"}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <div className="rounded-lg border border-[#E3E7DE] bg-[#F7F8F4] px-3 py-2 text-right">
-              <div className="text-[10px] uppercase font-bold text-[#78847F]">Evaluated Status</div>
+              <div className="text-[10px] uppercase font-bold text-[#78847F]">Readiness</div>
               <div className="text-xs font-bold text-[#185C4A]">
                 {analytics?.readiness_percentage !== null && analytics?.readiness_percentage !== undefined
                   ? `${analytics.readiness_percentage.toFixed(1)}% Attained`
@@ -145,50 +139,19 @@ export const CriterionWorkspace: React.FC<CriterionWorkspaceProps> = ({
             academicYearId={academicYearId}
             department={department}
             onRefresh={onRefresh}
-            onSelectSubcriterion={(code) => {
-              setActiveTab("subcriteria");
-            }}
+            onSelectSubcriterion={() => setActiveTab("subcriteria")}
           />
         )}
         {activeTab === "calculations" && (
-          criterionMeta.code === "CRITERION_4" ? (
-            <C4CalculationsTab
-              requirements={backendRequirements}
-              documents={documents}
-              academicYearId={academicYearId}
-              department={department}
-              onRefresh={onRefresh}
-              onNavigateToManualEntry={() => setActiveTab("evidence")}
-            />
-          ) : criterionMeta.code === "CRITERION_5" ? (
-            <C5CalculationsTab
-              requirements={backendRequirements}
-              documents={documents}
-              academicYearId={academicYearId}
-              department={department}
-              onRefresh={onRefresh}
-              onNavigateToManualEntry={() => setActiveTab("evidence")}
-            />
-          ) : criterionMeta.code === "CRITERION_6" ? (
-            <C6CalculationsTab
-              requirements={backendRequirements}
-              documents={documents}
-              academicYearId={academicYearId}
-              department={department}
-              onRefresh={onRefresh}
-              onNavigateToManualEntry={() => setActiveTab("evidence")}
-            />
-          ) : (
-            <AcademicCalculationsTab
-              criterionCode={criterionMeta.code}
-              requirements={backendRequirements}
-              documents={documents}
-              academicYearId={academicYearId}
-              department={department}
-              onRefresh={onRefresh}
-              onNavigateToManualEntry={() => setActiveTab("evidence")}
-            />
-          )
+          <CriterionCalculationsTab
+            criterionCode={criterionMeta.code}
+            requirements={backendRequirements}
+            documents={documents}
+            academicYearId={academicYearId}
+            department={department}
+            onRefresh={onRefresh}
+            onNavigateToManualEntry={() => setActiveTab("evidence")}
+          />
         )}
         {activeTab === "subcriteria" && (
           <SubcriteriaTab

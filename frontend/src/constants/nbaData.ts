@@ -1,8 +1,8 @@
 export const NBA_CONSTANTS = {
   INSTITUTION_NAME: "Engineering Accreditation Portal",
-  DEFAULT_DEPARTMENT: "Artificial Intelligence and Machine Learning (AIML)",
-  DEFAULT_DEPARTMENT_CODE: "AIML",
-  DEFAULT_ACADEMIC_YEAR: "2026-2027",
+  DEFAULT_DEPARTMENT: "Computer Science & Engineering",
+  DEFAULT_DEPARTMENT_CODE: "CSE",
+  DEFAULT_ACADEMIC_YEAR: "2026-27",
   DEFAULT_ACADEMIC_YEAR_ID: "00000000-0000-0000-0000-000000000001",
   
   MAX_MARKS: {
@@ -22,7 +22,7 @@ export const NBA_CONSTANTS = {
       maxMarks: 120,
       path: "/criteria/c3",
       description: "Continuous assessment, SEE evaluation, rubrics, direct & indirect Course Outcome (CO) and Program Outcome (PO/PSO) attainment.",
-      status: "Active (Deterministic Evaluation Ready)",
+      status: "Active",
     },
     C4: {
       code: "CRITERION_4",
@@ -32,7 +32,7 @@ export const NBA_CONSTANTS = {
       maxMarks: 150,
       path: "/criteria/c4",
       description: "Enrolment ratio (20), success rate without backlogs & in stipulated period (40), academic performance in 3rd & 2nd year (30), placement & higher studies (40), and professional activities (20).",
-      status: "Active (Deterministic Evaluation Ready)",
+      status: "Active",
     },
     C5: {
       code: "CRITERION_5",
@@ -42,7 +42,7 @@ export const NBA_CONSTANTS = {
       maxMarks: 200,
       path: "/criteria/c5",
       description: "Student-Faculty Ratio (20), Cadre Proportion (20), Qualification (25), Retention (25), Innovations in Teaching/Learning (20), FDP (15), R&D (30), FPADS (30), and Visiting Faculty (10).",
-      status: "Active (Deterministic Evaluation Ready)",
+      status: "Active",
     },
     C6: {
       code: "CRITERION_6",
@@ -52,7 +52,7 @@ export const NBA_CONSTANTS = {
       maxMarks: 80,
       path: "/criteria/c6",
       description: "Adequate laboratories and technical staff (30), additional facilities (25), maintenance & ambience (10), project laboratory (5), and safety measures in laboratories (10).",
-      status: "Active (Deterministic Evaluation Ready)",
+      status: "Active",
     },
   },
 } as const;

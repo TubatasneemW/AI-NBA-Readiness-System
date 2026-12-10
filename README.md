@@ -1,6 +1,6 @@
 # AI-Driven NBA Accreditation Readiness System
 
-An enterprise-grade, accreditation-compliance intelligence platform designed for higher education institutions undergoing **National Board of Accreditation (NBA)** review under the **Manual for UG Engineering Tier I (2026 Edition)**.
+An enterprise-grade, accreditation-compliance intelligence platform designed for higher education institutions undergoing **National Board of Accreditation (NBA)** review under the **Manual for UG Engineering Tier II (January 2025 Edition)** (with legacy Tier I 2026 rule compatibility preserved).
 
 The system pairs a **deterministic Python rule-evaluation engine** with a **centralized pgvector RAG pipeline** and **eight specialized AI agents** to audit institutional data, evaluate compliance, highlight accreditation risks, and prepare auditable self-assessment reports (SAR).
 
@@ -80,14 +80,14 @@ The system pairs a **deterministic Python rule-evaluation engine** with a **cent
 
 ---
 
-## NBA Criteria 3, 4, 5 & 6 (Tier I 2026 Edition)
+## NBA Criteria 3, 4, 5 & 6 (Tier II — January 2025 Edition)
 
 | Criterion | Name | Max Marks | Primary Formulas / Requirements |
 |---|---|---|---|
-| **Criterion 3** | Outcome-Based Assessment | **120** | Continuous assessment (3.1: 10m), SEE question paper evaluation (3.2: 10m), Lab/workshop conduct (3.3: 10m), Industrial training/internship (3.4: 10m), Projects evaluation (3.5: 20m), Sustainable Development Goals (SDG) (3.6: 10m), Direct/indirect CO attainment (3.7: 25m), PO/PSO attainment (3.8: 25m). Institutional attainment formula configuration required. |
-| **Criterion 4** | Students' Performance | **120** | Enrolment Ratio $ER = \frac{N_1+N_4}{N}$ averaged over 3 yrs (4.1: 20m); Success Rate $SR = \frac{B}{\max(A, N+N_2)} \times 100$ and $Points = 1.5 \times \frac{AvgSR}{10}$, max 15 (4.2: 15m); Academic Performance Indices in Years 1–3 (4.3–4.5: 10m each); Placement & Higher Studies $Points = 0.3 \times AvgP$, max 30 (4.6: 30m); Professional activities (4.7: 25m). |
-| **Criterion 5** | Faculty Information | **100** | Student-Faculty Ratio $SFR = \frac{S}{TF}$ bands 15 to 25 (5.1: 30m); Faculty Qualification Index $FQI = 2.5 \times \frac{10X + 4Y}{RF}$ where $RF = \frac{S}{20}$, max 25 (5.2: 25m); Faculty Cadre Proportion $AF_1/RF_1 + 0.6(AF_2/RF_2) + 0.4(AF_3/RF_3) \times 12.5$, max 25 (5.3: 25m); Visiting faculty provision & $\ge 50$ hrs/yr (5.4: 10m); Faculty retention rate $FR = \frac{\sum w_i N_i}{RF} \times 2.50$, max 10 (5.5: 10m). |
-| **Criterion 6** | Faculty Contributions | **120** | **6.1 Professional Development (60)**: Memberships (6.1.1: 5m), Resource persons (6.1.2.1: 5m), FDP participation (6.1.2.2: 5m), MOOC dev (6.1.3: 7m), MOOC certifications (6.1.4: 8m), FDPs organized $\ge 5$ days (6.1.5: 10m), Student innovation (6.1.6: 10m), Industry training (6.1.7: 10m).<br>**6.2 R&D (60)**: Publications count & quality (6.2.1: 10m), PhD students guided (6.2.2: 5m), Patents & prototypes (6.2.3: 10m), Sponsored research up to 15 marks (6.2.4: 15m), Consultancy up to 15 marks (6.2.5: 15m), Seed money (6.2.6: 5m). |
+| **Criterion 3** | Course Outcomes & Program Outcomes | **120** | Continuous assessment (3.1: 10m), SEE question paper evaluation (3.2: 10m), Lab/workshop conduct (3.3: 10m), Industrial training/internship (3.4: 10m), Projects evaluation (3.5: 20m), Sustainable Development Goals (3.6: 10m), Direct/indirect CO attainment (3.7: 25m), PO/PSO attainment (3.8: 25m). Institutional attainment formula configuration supported. |
+| **Criterion 4** | Students' Performance | **150** | Enrolment Ratio $ER = \frac{N_1+N_4}{N}$ averaged over 3 yrs (4.1: 20m); Success Rate without backlogs (4.2.1: 25m) & in stipulated period (4.2.2: 15m); Academic Performance in 3rd Year (4.3: 15m) & 2nd Year (4.4: 15m); Placement, Higher Studies & Entrepreneurship $40 \times \text{Mean}((X+Y+Z)/N)$ with overlap detection (4.5: 40m); Professional activities (4.6: 20m). |
+| **Criterion 5** | Faculty Information & Contributions | **200** | Student-Faculty Ratio $SFR = \frac{S}{TF}$ Tier-II bands (5.1: 20m); Cadre Proportion (5.2: 20m); Faculty Qualification $FQ = 2.5 \times \frac{10X+4Y}{F}$ (5.3: 25m); Faculty Retention (5.4: 25m); Innovations in Teaching & Learning (5.5: 20m); FDP/STTP Participation (5.6: 15m); R&D — Publications, PhD, Sponsored Research, Consultancy (5.7: 30m); FPADS Appraisal (5.8: 30m); Visiting/Adjunct Faculty (5.9: 10m). |
+| **Criterion 6** | Facilities & Technical Support | **80** | Laboratories, Equipment & Technical Manpower (6.1: 30m); Additional Facilities for Enhanced Learning (6.2: 25m); Laboratory Maintenance & Campus Ambience (6.3: 10m); Project Laboratory Facilities & Utilization (6.4: 5m); Safety Measures in Laboratories (6.5: 10m). |
 
 ---
 
@@ -110,8 +110,9 @@ All eight agents reside in `ai-service/app/agents/` and use `model_client.py` fo
 
 ### Prerequisites
 
-* **Python**: 3.12+ (tested and verified on Python 3.14.3)
-* **PostgreSQL**: 14+ with the `pgvector` extension installed (`CREATE EXTENSION vector;`)
+* **Python**: 3.11+ (tested on Python 3.11.9 / 3.12+)
+* **Node.js**: 20+ (for the Next.js 16 / React 19 frontend)
+* **PostgreSQL**: 14+ with `pgvector` (or use `start_local.py` with SQLite for local demos, or `docker compose up --build`)
 * **Operating System**: Windows (PowerShell), macOS, or Linux
 * **OCR (Optional)**: Tesseract 5.x for scanned document fallback
 
@@ -119,7 +120,7 @@ All eight agents reside in `ai-service/app/agents/` and use `model_client.py` fo
 
 ```powershell
 # Navigate to the backend directory
-cd C:\dev\AI-NBA-Readiness-System\backend
+cd AI-NBA-Readiness-System\backend
 
 # Create virtual environment (if not already created)
 python -m venv .venv
@@ -131,7 +132,7 @@ python -m venv .venv
 pip install --upgrade pip
 pip install -r requirements.txt
 
-# Seed NBA Criteria 3-6 requirements and admin accounts
+# Seed NBA Criteria 3-6 requirements and accounts (PostgreSQL)
 python -m app.db.seed
 ```
 
@@ -139,10 +140,19 @@ python -m app.db.seed
 
 ```powershell
 # Navigate to the AI service directory
-cd C:\dev\AI-NBA-Readiness-System\ai-service
+cd AI-NBA-Readiness-System\ai-service
 
-# Install dependencies (in backend venv or separate dedicated venv)
+# Install dependencies in dedicated venv (or backend venv)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+```
+
+### 3. Frontend Setup
+
+```powershell
+cd AI-NBA-Readiness-System\frontend
+npm install
 ```
 
 ---
@@ -162,31 +172,44 @@ Copy `.env.example` or set the following in your deployment environment:
 | `AI_SERVICE_TIMEOUT_SECONDS` | `30.0` | HTTP request timeout for AI analysis requests |
 | `GROQ_API_KEY` | *(Set securely)* | Groq Cloud API key for LLM inference |
 | `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | Groq OpenAI-compatible API base URL |
-| `GROQ_MODEL` | `openai/gpt-oss-20b` | Production LLM model identifier |
-| `MOCK_LLM` | `false` | When `true`, returns mock responses without making external API calls |
+| `GROQ_MODEL` | `qwen/qwen3.8-27b` | Production LLM model identifier |
+| `MOCK_LLM` | `true` (local demo) / `false` (prod) | When `true`, returns mock responses without making external API calls |
 
 ---
 
 ## Running the Services
 
-### Start Backend Service (Port 8000)
+### Option A: Local Quickstart (SQLite + Mock LLM, No Docker/Postgres Required)
+
+1. **Start AI Service (Port 8001)**:
+   ```powershell
+   cd AI-NBA-Readiness-System\ai-service
+   $env:MOCK_LLM="true"
+   .\.venv\Scripts\uvicorn.exe main:app --host 0.0.0.0 --port 8001
+   ```
+   * AI Service Health Check: `http://localhost:8001/`
+
+2. **Start Backend Service (Port 8000)** (creates SQLite `nba_local.db`, seeds `hod@nba.edu` / `Hod@12345` and `faculty.aiml@college.edu` / `Password@123`):
+   ```powershell
+   cd AI-NBA-Readiness-System\backend
+   .\.venv\Scripts\python.exe start_local.py
+   ```
+   * Interactive Swagger API Docs: `http://localhost:8000/docs`
+   * OpenAPI JSON Specification: `http://localhost:8000/openapi.json`
+
+3. **Start Frontend App (Port 3000)**:
+   ```powershell
+   cd AI-NBA-Readiness-System\frontend
+   npm run dev
+   ```
+   * Web Dashboard: `http://localhost:3000`
+
+### Option B: Docker Compose (PostgreSQL + pgvector, Backend, AI Service, Frontend)
 
 ```powershell
-cd C:\dev\AI-NBA-Readiness-System\backend
-.\.venv\Scripts\uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+cd AI-NBA-Readiness-System
+docker compose up --build
 ```
-
-* Interactive Swagger API Docs: `http://localhost:8000/docs`
-* OpenAPI JSON Specification: `http://localhost:8000/openapi.json`
-
-### Start AI Service (Port 8001)
-
-```powershell
-cd C:\dev\AI-NBA-Readiness-System\ai-service
-..\backend\.venv\Scripts\uvicorn main:app --host 0.0.0.0 --port 8001 --reload
-```
-
-* AI Service Health Check: `http://localhost:8001/`
 
 ---
 
@@ -194,14 +217,20 @@ cd C:\dev\AI-NBA-Readiness-System\ai-service
 
 The system includes comprehensive automated tests covering database models, authentication, role-based access control, document RAG pipelines, deterministic rules, ambiguity handlers, and agent mock evaluations.
 
-### 1. Run Complete Backend Test Suite (247 Tests)
+### 1. Run Backend Rules & Test Suites
 
 ```powershell
-cd C:\dev\AI-NBA-Readiness-System\backend
-.\.venv\Scripts\pytest.exe -v
+cd AI-NBA-Readiness-System\backend
+$env:DATABASE_URL="sqlite:///:memory:"
+.\.venv\Scripts\pytest.exe tests/test_tier2_2025_rules.py tests/test_nba_2026_rules.py -v
 ```
 
-**Results**: **247 passed, 0 failed** in ~111s.
+To run the full backend suite (requires `psycopg` if `DATABASE_URL` is not overridden to SQLite):
+
+```powershell
+$env:DATABASE_URL="sqlite:///:memory:"
+.\.venv\Scripts\pytest.exe -v
+```
 
 Test coverage breakdown:
 * `tests/test_academic.py`: Academic year and subject management
@@ -216,69 +245,80 @@ Test coverage breakdown:
 * `tests/test_phase5_reports.py`: PDF, CSV, and summary report generation
 * `tests/test_phase5_notifications.py`: Accreditation notification dispatching
 * `tests/test_phase5_backup.py`: Database backup creation and manifest integrity
-* `tests/test_nba_2026_rules.py`: **32 tests** verifying all NBA Tier-I 2026 deterministic rules, sub-criterion weightages, boundary ambiguities, and context aggregators
+* `tests/test_tier2_2025_rules.py`: **9 tests** verifying Tier-II (January 2025) C4/C5 deterministic rules
+* `tests/test_nba_2026_rules.py`: **32 tests** verifying deterministic rules, boundary ambiguities, context aggregators, and Tier-II seed totals
 
-### 2. Run AI Service Agent Test Suite (15 Tests)
+### 2. Run AI Service Agent Test Suite
 
 ```powershell
-cd C:\dev\AI-NBA-Readiness-System\ai-service
-..\backend\.venv\Scripts\pytest.exe tests/test_agents.py -v
+cd AI-NBA-Readiness-System\ai-service
+$env:MOCK_LLM="true"
+.\.venv\Scripts\pytest.exe tests/test_c3_workflow_collaboration.py tests/test_agents.py -v
 ```
 
-**Results**: **15 passed, 0 failed** in ~1s.
+### 3. Run Frontend Checks
 
-Verifies:
-* PII stripping by `privacy_utils.py` (non-mutating shallow copies)
-* Offline mock-mode execution of all 8 agents
-* Document Agent RAG citation grounding with synthetic passages
-* AI Service FastAPI endpoint response formatting
+```powershell
+cd AI-NBA-Readiness-System\frontend
+npx tsc --noEmit
+npm run lint
+npm run build
+```
 
-### 3. Verification Matrix
+### 4. Verification Matrix
 
 | Component | Status | Verification Details |
 |---|---|---|
-| **SQLite (In-Memory)** | **VERIFIED** | 247/247 tests passing against SQLite in-memory engine. |
-| **Offline Mock LLM** | **VERIFIED** | 15/15 agent tests passing using mock responses (`MOCK_LLM=true`). |
-| **NBA 2026 Deterministic Rules** | **VERIFIED** | Criteria 3, 4, 5, 6 verified against official Tier-I manual (Annexure VII, pp. 155–168). |
-| **Live PostgreSQL & pgvector** | **NOT VERIFIED** | Tested with SQLite JSON fallback; migration DDL generated and reviewed. |
-| **Live Groq API** | **NOT VERIFIED** | Live API calls require valid `GROQ_API_KEY` and network access. |
+| **SQLite (Local / In-Memory)** | **VERIFIED** | Rules & seed tests (`9/9` Tier-II 2025 + `32/32` rules/seed tests) and local `start_local.py` server verified. |
+| **Offline Mock LLM** | **VERIFIED** | 7-agent C3 workflow collaboration (`9/9`) and AI service endpoints verified with `MOCK_LLM=true`. |
+| **Frontend (Next.js 16 / React 19)** | **VERIFIED** | TypeScript (`tsc --noEmit`), ESLint (`npm run lint`), and local dev server (`http://localhost:3000`) verified. |
+| **NBA Tier-II 2025 Deterministic Rules** | **VERIFIED** | Criteria 3, 4, 5, 6 aligned with `seed_phase4.py` and `tier2_2025_rules.py`. |
+| **Live PostgreSQL & pgvector** | **NOT VERIFIED** | Requires running PostgreSQL (`pgvector/pgvector:pg16` via Docker) and `psycopg[binary]`. |
+| **Live Groq API** | **NOT VERIFIED** | Requires valid `GROQ_API_KEY` in `.env` with `MOCK_LLM=false` and network access. |
 
 ---
 
 ## Project Structure
 
 ```
-C:\dev\AI-NBA-Readiness-System\
+AI-NBA-Readiness-System/
 ├── backend/
 │   ├── app/
 │   │   ├── api/v1/                   # FastAPI REST route handlers
 │   │   ├── business_rules/           # Deterministic NBA calculation rules
 │   │   │   ├── readiness_rules.py    # Rule registry & EvaluationResult dataclass
-│   │   │   ├── criterion3_rules.py   # CO-PO attainment & continuous assessment (120 marks)
-│   │   │   ├── criterion4_rules.py   # ER, SR, API, placement (120 marks)
-│   │   │   ├── criterion5_rules.py   # SFR, FQI, Cadre, retention (100 marks)
-│   │   │   └── criterion6_rules.py   # Professional dev & R&D (120 marks)
+│   │   │   ├── tier2_2025_rules.py   # NBA Tier-II (Jan 2025) C3-C6 rules
+│   │   │   ├── criterion3_rules.py   # CO-PO attainment & continuous assessment
+│   │   │   ├── criterion4_rules.py   # ER, SR, API, placement
+│   │   │   ├── criterion5_rules.py   # SFR, FQI, Cadre, retention
+│   │   │   └── criterion6_rules.py   # Professional dev & R&D
 │   │   ├── core/                     # Configuration, settings & security
 │   │   ├── db/                       # SQLAlchemy session & seed scripts (seed_phase4.py)
-│   │   ├── models/                   # ORM data models (academic, faculty, phase4, phase5)
-│   │   └── services/                 # RAG, readiness, gap, and context services
-│   │       ├── agent_client.py       # HTTP client connecting backend to AI agents
-│   │       ├── criteria_context_service.py # Database aggregator for C3-C6 rules
-│   │       └── rag_service.py        # pgvector RAG ingestion & cosine retrieval
-│   ├── tests/                        # 240 automated pytest unit & integration tests
+│   │   ├── models/                   # ORM data models (academic, faculty, phase4, phase5, criteria_data)
+│   │   └── services/                 # RAG, readiness, gap, digital twin, and context services
+│   ├── tests/                        # Automated pytest unit & integration tests
+│   ├── start_local.py                # One-command SQLite local dev launcher
+│   ├── Dockerfile
 │   └── requirements.txt              # Backend Python dependencies
 ├── ai-service/
 │   ├── app/
 │   │   ├── agents/                   # Eight specialized accreditation AI agents
 │   │   ├── services/
+│   │   │   ├── c3_workflow_orchestrator.py # 7-agent collaboration orchestrator
 │   │   │   ├── metrics_service.py    # Deterministic analytics helper functions
-│   │   │   └── model_client.py       # Centralized Groq API client with fallback
+│   │   │   └── model_client.py       # Centralized Groq API client with mock fallback
 │   │   └── utils/
 │   │       └── privacy_utils.py      # PII sanitization utilities
-│   ├── tests/                        # Automated agent test suite (15 tests)
+│   ├── tests/                        # Automated agent & workflow test suites
 │   ├── main.py                       # AI Service FastAPI application entry point
+│   ├── Dockerfile
 │   └── requirements.txt              # AI Service dependencies
-├── nba_documents/                    # Working rulebook & official NBA Tier I manual
+├── frontend/
+│   ├── src/                          # Next.js 16 App Router pages, components & API clients
+│   ├── Dockerfile
+│   └── package.json                  # Frontend dependencies & scripts
+├── docker-compose.yml                # Full-stack Docker orchestration (db, backend, ai-service, frontend)
+├── nba_documents/                    # Working rulebook & official NBA manual
 └── README.md                         # System documentation & architectural reference
 ```
 

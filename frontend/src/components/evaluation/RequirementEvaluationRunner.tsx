@@ -68,7 +68,7 @@ export const RequirementEvaluationRunner: React.FC<RequirementEvaluationRunnerPr
         onEvaluationComplete(result);
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to execute deterministic evaluation";
+      const msg = err instanceof Error ? err.message : "Evaluation failed. Please try again.";
       setErrorMessage(msg);
     } finally {
       setIsEvaluating(false);
@@ -103,8 +103,8 @@ export const RequirementEvaluationRunner: React.FC<RequirementEvaluationRunnerPr
             </p>
           )}
           <div className="mt-1.5 flex items-center gap-2">
-            <span className="font-mono text-[10px] text-[#438F83] bg-[#EAF3EF] px-2 py-0.5 rounded">
-              Rule: {requirement.evaluation_rule_key}
+            <span className="text-[10px] text-[#78847F]">
+              Evaluated using the official NBA rule for this requirement
             </span>
           </div>
         </div>
@@ -122,10 +122,10 @@ export const RequirementEvaluationRunner: React.FC<RequirementEvaluationRunnerPr
       <div className="rounded-lg border border-[#E3E7DE] bg-[#F7F8F4] p-3.5 space-y-2 text-xs">
         <div className="flex items-center justify-between">
           <span className="font-bold text-[#26332F] uppercase text-[10px] tracking-wider">
-            Evaluation Pre-flight Checklist
+            Before You Evaluate
           </span>
           <span className="text-[11px] text-[#78847F]">
-            {preflight.ready ? "All Prerequisites Met" : "Prerequisites Incomplete"}
+            {preflight.ready ? "Ready to evaluate" : "Some information is missing"}
           </span>
         </div>
 
@@ -153,14 +153,14 @@ export const RequirementEvaluationRunner: React.FC<RequirementEvaluationRunnerPr
         {/* Missing items warning */}
         {preflight.missingInputs.length > 0 && (
           <div className="rounded bg-[#FDF6E9] p-2 text-[11px] text-[#9A6B1A] border border-[#F4E1BE]">
-            <strong>Missing Inputs:</strong> {preflight.missingInputs.join("; ")}
+            <strong>Still needed:</strong> {preflight.missingInputs.join("; ")}
           </div>
         )}
 
         {/* Rule clarification warning */}
         {preflight.requiresClarification && (
           <div className="rounded bg-[#E7F3F1] p-2 text-[11px] text-[#31776C] border border-[#B9DCD6]">
-            <strong>Rule Guardrail:</strong> {preflight.clarificationReason}
+            <strong>Note:</strong> {preflight.clarificationReason}
           </div>
         )}
       </div>
@@ -173,7 +173,7 @@ export const RequirementEvaluationRunner: React.FC<RequirementEvaluationRunnerPr
           className="flex items-center gap-1.5 text-xs font-semibold text-[#438F83] hover:text-[#185C4A]"
         >
           <Code className="h-3.5 w-3.5" />
-          <span>{showContext ? "Hide Context Payload" : "Inspect Backend Evaluation Context"}</span>
+          <span>{showContext ? "Hide data used" : "View data used for this evaluation"}</span>
           {showContext ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
         </button>
 
@@ -196,7 +196,7 @@ export const RequirementEvaluationRunner: React.FC<RequirementEvaluationRunnerPr
           {/* Notes input */}
           <input
             type="text"
-            placeholder="Optional audit notes or institutional remarks..."
+            placeholder="Optional notes for this evaluation..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="flex-1 rounded-lg border border-[#D1D8CD] px-3 py-1.5 text-xs text-[#26332F] focus:border-[#185C4A] focus:outline-none"
@@ -217,13 +217,13 @@ export const RequirementEvaluationRunner: React.FC<RequirementEvaluationRunnerPr
               {isEvaluating ? (
                 <>
                   <RotateCcw className="h-3.5 w-3.5 animate-spin" />
-                  <span>Executing Deterministic Rule...</span>
+                  <span>Evaluating...</span>
                 </>
               ) : (
                 <>
                   <Play className="h-3.5 w-3.5 fill-white" />
                   <span>
-                    {currentEval ? "Re-evaluate Requirement" : "Trigger Evaluation"}
+                    {currentEval ? "Re-run Evaluation" : "Run Evaluation"}
                   </span>
                 </>
               )}

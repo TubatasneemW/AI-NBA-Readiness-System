@@ -407,18 +407,22 @@ class TestAgentClientAndContextService:
         assert "total_faculty" in c5
         assert "X" in c5
         assert "Y" in c5
+        assert "sponsored_funding_lakhs" in c5
+        assert "consultancy_lakhs" in c5
 
         c6 = get_c6_context(db_session, department="CSE")
-        assert "publication_count" in c6
-        assert "total_grant_lakhs" in c6
+        assert "labs_count" in c6
+        assert "technical_staff_count" in c6
+        assert "facilities_count" in c6
+        assert "safety_checklist_complete" in c6
 
 
 # ===========================================================================
-# 6. OFFICIAL NBA 2026 MANUAL CRITERIA WEIGHTAGES & TOTALS
+# 6. OFFICIAL NBA TIER-II (2025) CRITERIA WEIGHTAGES & TOTALS
 # ===========================================================================
 
 class TestNBA2026CriteriaSeedTotals:
-    """Verify criteria totals and sub-criterion weightages match official NBA 2026 manual."""
+    """Verify criteria totals and sub-criterion weightages match active seed_phase4 (Tier-II 2025)."""
 
     def test_criteria_max_marks_and_weightages(self):
         from app.db.seed_phase4 import CRITERIA_SEED
@@ -431,34 +435,38 @@ class TestNBA2026CriteriaSeedTotals:
         mandatory_c3 = sum(r["weightage"] for r in c3["requirements"] if r.get("is_mandatory", True))
         assert mandatory_c3 == 120.0
 
-        # Criterion 4: Total 120 marks (4.1=20, 4.2=15, 4.3=10, 4.4=10, 4.5=10, 4.6=30, 4.7=25)
+        # Criterion 4 (Tier-II 2025): Total 150 marks (4.1=20, 4.2.1=25, 4.2.2=15, 4.3=15, 4.4=15, 4.5=40, 4.6=20)
         c4 = criteria_map["CRITERION_4"]
-        assert c4["max_marks"] == 120.0
+        assert c4["max_marks"] == 150.0
         c4_weightage = sum(r["weightage"] for r in c4["requirements"])
-        assert c4_weightage == 120.0
+        assert c4_weightage == 150.0
         c4_req_map = {r["code"]: r["weightage"] for r in c4["requirements"]}
         assert c4_req_map["REQ_4_1"] == 20.0
-        assert c4_req_map["REQ_4_2"] == 15.0
-        assert c4_req_map["REQ_4_3"] == 10.0
-        assert c4_req_map["REQ_4_4"] == 10.0
-        assert c4_req_map["REQ_4_5"] == 10.0
-        assert c4_req_map["REQ_4_6"] == 30.0
-        assert c4_req_map["REQ_4_7"] == 25.0
+        assert c4_req_map["REQ_4_2_1"] == 25.0
+        assert c4_req_map["REQ_4_2_2"] == 15.0
+        assert c4_req_map["REQ_4_3"] == 15.0
+        assert c4_req_map["REQ_4_4"] == 15.0
+        assert c4_req_map["REQ_4_5"] == 40.0
+        assert c4_req_map["REQ_4_6"] == 20.0
 
-        # Criterion 5: Total 100 marks (5.1=30, 5.2=25, 5.3=25, 5.4=10, 5.5=10)
+        # Criterion 5 (Tier-II 2025): 200 max_marks (5.1=20, 5.2=20, 5.3=25, 5.4=25, 5.5=20, 5.6=15, 5.7=30, 5.8=30, 5.9=10)
         c5 = criteria_map["CRITERION_5"]
-        assert c5["max_marks"] == 100.0
+        assert c5["max_marks"] == 200.0
         c5_weightage = sum(r["weightage"] for r in c5["requirements"])
-        assert c5_weightage == 100.0
+        assert c5_weightage == 195.0
         c5_req_map = {r["code"]: r["weightage"] for r in c5["requirements"]}
-        assert c5_req_map["REQ_5_1"] == 30.0
-        assert c5_req_map["REQ_5_2"] == 25.0
+        assert c5_req_map["REQ_5_1"] == 20.0
+        assert c5_req_map["REQ_5_2"] == 20.0
         assert c5_req_map["REQ_5_3"] == 25.0
-        assert c5_req_map["REQ_5_4"] == 10.0
-        assert c5_req_map["REQ_5_5"] == 10.0
+        assert c5_req_map["REQ_5_4"] == 25.0
+        assert c5_req_map["REQ_5_5"] == 20.0
+        assert c5_req_map["REQ_5_6"] == 15.0
+        assert c5_req_map["REQ_5_7"] == 30.0
+        assert c5_req_map["REQ_5_8"] == 30.0
+        assert c5_req_map["REQ_5_9"] == 10.0
 
-        # Criterion 6: Total 120 marks (6.1=60, 6.2=60)
+        # Criterion 6 (Tier-II 2025): Total 80 marks (6.1=30, 6.2=25, 6.3=10, 6.4=5, 6.5=10)
         c6 = criteria_map["CRITERION_6"]
-        assert c6["max_marks"] == 120.0
+        assert c6["max_marks"] == 80.0
         mandatory_c6 = sum(r["weightage"] for r in c6["requirements"] if r.get("is_mandatory", True))
-        assert mandatory_c6 == 120.0
+        assert mandatory_c6 == 80.0

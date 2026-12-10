@@ -214,15 +214,17 @@ export const MockInspectionTeamSection: React.FC<MockInspectionTeamSectionProps>
           <div className="rounded-lg bg-[#F7F8F4] p-3 text-xs space-y-1">
             <div className="font-bold text-[#26332F]">{selectedReq.title}</div>
             <div className="text-[11px] text-[#78847F]">{selectedReq.description || "No official description recorded."}</div>
-            <div className="pt-1 font-mono text-[10px] text-[#438F83]">Rule Key: {selectedReq.evaluation_rule_key}</div>
+            {selectedReq.is_mandatory && (
+              <div className="pt-1 text-[10px] font-semibold text-[#C65D55]">Required checkpoint</div>
+            )}
           </div>
 
           {/* Retrieved Evidence Chunks */}
           {retrievedChunks.length > 0 && (
             <div className="space-y-3 pt-2">
               <div className="flex items-center justify-between text-xs font-bold text-[#26332F]">
-                <span>Retrieved Evidence Passages ({retrievedChunks.length})</span>
-                <span className="text-[11px] text-[#78847F]">Semantic RAG match</span>
+                <span>Matching passages from your documents ({retrievedChunks.length})</span>
+                <span className="text-[11px] text-[#78847F]">AI-matched</span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

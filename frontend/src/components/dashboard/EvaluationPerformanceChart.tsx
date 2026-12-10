@@ -55,7 +55,7 @@ export const EvaluationPerformanceChart: React.FC<EvaluationPerformanceChartProp
             Evaluation Performance by Criterion
           </h3>
           <p className="text-xs text-[#78847F]">
-            Subcriteria outcome status (Passed, Warning, Failed) for evaluated requirements
+            Checkpoint results (Passed, Warning, Failed) for evaluated requirements
           </p>
         </div>
       </div>
@@ -64,7 +64,7 @@ export const EvaluationPerformanceChart: React.FC<EvaluationPerformanceChartProp
         <div className="flex flex-col items-center justify-center h-64 text-center rounded-lg border border-dashed border-[#E3E7DE] bg-[#F7F8F4] p-6">
           <p className="text-sm font-semibold text-[#26332F]">No Evaluated Requirements</p>
           <p className="text-xs text-[#78847F] mt-1 max-w-sm">
-            Subcriteria evaluation breakdowns will appear here once evaluation runs are executed.
+            Checkpoint results will appear here once evaluations are run.
           </p>
         </div>
       ) : (

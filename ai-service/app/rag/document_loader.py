@@ -5,7 +5,7 @@ extracts pages, chunks them, and indexes them into ChromaDB.
 """
 
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Dict, Any
 import logging
 
 from app.rag.text_extractor import extract_pages_from_file

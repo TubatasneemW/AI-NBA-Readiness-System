@@ -34,14 +34,14 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#438F83]">
             <GraduationCap className="h-4 w-4" />
-            <span>Digital Twin For Virtual NBA Inspection</span>
+            <span>NBA Accreditation Readiness</span>
           </div>
           <h2 className="mt-1 text-xl font-bold text-[#26332F]">
             Welcome back, {facultyName}
           </h2>
           <p className="mt-1 text-xs text-[#78847F] max-w-2xl leading-relaxed">
-            Monitor NBA Tier-I UG accreditation readiness, audit trail compliance,
-            evidence verification, and deterministic marks calculations across Criteria 3 to 6.
+            Track your department&apos;s NBA readiness, upload evidence documents,
+            and run evaluations for Criteria 3 to 6.
           </p>
         </div>
 

@@ -28,10 +28,10 @@ export const EvaluationHistoryTab: React.FC<EvaluationHistoryTabProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-[#26332F]">
-            Deterministic Evaluation Audit Trail
+            Evaluation History
           </h3>
           <p className="mt-0.5 text-xs text-[#78847F]">
-            Immutable record of automated rule evaluations and accreditation scoring audits
+            Past evaluation runs and scores for this criterion
           </p>
         </div>
         <div className="flex items-center gap-1.5 text-xs text-[#78847F]">
@@ -49,7 +49,7 @@ export const EvaluationHistoryTab: React.FC<EvaluationHistoryTabProps> = ({
             No Historical Evaluations Recorded
           </h4>
           <p className="mt-1 text-xs text-[#78847F] max-w-sm mx-auto">
-            Evaluation rules have not yet been executed for this criterion in AY 2026–2027. Use the &quot;Deterministic Evaluation&quot; runner in the Academic Calculations tab to trigger an official evaluation.
+            No evaluations have been run for this criterion yet. Go to the &quot;Scores &amp; Calculations&quot; tab and run an evaluation to see results here.
           </p>
         </div>
       ) : (
@@ -58,7 +58,7 @@ export const EvaluationHistoryTab: React.FC<EvaluationHistoryTabProps> = ({
           <div className="overflow-hidden rounded-xl border border-[#E3E7DE] bg-white shadow-xs">
             <div className="p-4 border-b border-[#E3E7DE] flex items-center justify-between">
               <span className="text-xs font-bold text-[#26332F] uppercase tracking-wider">
-                Historical Run Records
+                Past Runs
               </span>
               <span className="text-[11px] text-[#78847F]">
                 Click row to inspect or compare

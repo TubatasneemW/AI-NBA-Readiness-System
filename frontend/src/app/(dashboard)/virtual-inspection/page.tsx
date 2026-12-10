@@ -33,7 +33,7 @@ export default function VirtualInspectionPage() {
   // Core State
   const [academicYearId, setAcademicYearId] = useState<string>("");
   const [academicYearName, setAcademicYearName] = useState<string>("AY 2026–2027");
-  const [department] = useState<string>("AIML");
+  const [department] = useState<string>(user?.faculty_profile?.department || "Computer Science & Engineering");
 
   const [snapshot, setSnapshot] = useState<DigitalTwinSnapshotResponse | null>(null);
   const [criteria, setCriteria] = useState<NBACriterion[]>([]);
@@ -170,11 +170,11 @@ export default function VirtualInspectionPage() {
               <Eye className="h-5 w-5" />
             </span>
             <h1 className="text-2xl font-bold tracking-tight text-[#26332F]">
-              Virtual NBA Inspection Simulator
+              Practice NBA Inspection
             </h1>
           </div>
           <p className="text-xs text-[#78847F] mt-1">
-            Department of {department} • Tier-I Undergraduate Accreditation • Academic Year {academicYearName}
+            Department of {department} • Undergraduate accreditation • Academic Year {academicYearName}
           </p>
         </div>
 
@@ -185,7 +185,7 @@ export default function VirtualInspectionPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#185C4A] hover:bg-[#13493B] rounded-md shadow-sm transition-colors"
           >
             <Award className="h-4 w-4" />
-            Executive Inspection Summary
+            Inspection Summary
           </button>
 
           <button
@@ -222,7 +222,7 @@ export default function VirtualInspectionPage() {
             }`}
           >
             <Layers className="h-4 w-4" />
-            Criterion Preparedness (C3–C6)
+            Readiness by Criterion
           </button>
 
           <button
@@ -235,7 +235,7 @@ export default function VirtualInspectionPage() {
             }`}
           >
             <Users className="h-4 w-4" />
-            Mock Inspection Team &amp; Personas
+            Practice Inspection Team
           </button>
 
           <button
@@ -261,7 +261,7 @@ export default function VirtualInspectionPage() {
             }`}
           >
             <Sparkles className="h-4 w-4 text-[#438F83]" />
-            AI &amp; RAG Assistant
+            AI Assistant
           </button>
         </nav>
       </div>

@@ -42,7 +42,7 @@ export const EvidenceRequirementLinkingModal: React.FC<
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedReqId) {
-      setErrorMsg("Please select an NBA requirement to associate this evidence with.");
+      setErrorMsg("Please select a checkpoint to link this document to.");
       return;
     }
 
@@ -62,7 +62,7 @@ export const EvidenceRequirementLinkingModal: React.FC<
         onLinkSuccess();
       }
     } catch (err: unknown) {
-      let msg = "Failed to associate evidence with requirement.";
+      let msg = "Could not link the document. Please try again.";
       if (typeof err === "object" && err !== null && "response" in err) {
         const resp = (err as { response?: { data?: { detail?: string } } }).response;
         if (resp?.data?.detail) {
@@ -86,7 +86,7 @@ export const EvidenceRequirementLinkingModal: React.FC<
             </div>
             <div>
               <h3 className="text-sm font-bold text-[#26332F]">
-                Link Evidence to NBA Requirement
+                Link Document to Checkpoint
               </h3>
               <p className="text-xs text-[#78847F] truncate max-w-xs">
                 {document.original_filename}
@@ -109,9 +109,7 @@ export const EvidenceRequirementLinkingModal: React.FC<
             <div className="flex items-start gap-2.5 rounded-lg border border-[#F2DDB8] bg-[#FBF4E8] p-3 text-xs text-[#D99A35]">
               <Info className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
-                <strong>Role Authorization Notice:</strong> Backend authorization rules require
-                Department HOD privileges to commit official evidence associations to NBA criteria.
-                Faculty can prepare evidence files in the vault.
+                <strong>Note:</strong> Only the HOD can officially link documents to checkpoints. You can still upload files for review.
               </div>
             </div>
           )}
@@ -138,16 +136,13 @@ export const EvidenceRequirementLinkingModal: React.FC<
             </div>
             <div className="mt-1 flex items-center justify-between text-[11px] text-[#78847F]">
               <span>Department: <strong>{document.department}</strong></span>
-              <span className="font-mono text-[10px]">
-                SHA: {document.sha256_hash.substring(0, 16)}...
-              </span>
             </div>
           </div>
 
           {/* Requirement Selector */}
           <div>
             <label className="block text-xs font-bold text-[#26332F] mb-1">
-              Select Target NBA Subcriterion / Requirement *
+              Which checkpoint does this document support? *
             </label>
             <select
               value={selectedReqId}
@@ -155,7 +150,7 @@ export const EvidenceRequirementLinkingModal: React.FC<
               className="w-full rounded-lg border border-[#D1D8CD] bg-white px-3 py-2 text-xs text-[#26332F] focus:border-[#185C4A] focus:outline-hidden"
               required
             >
-              <option value="">-- Choose Requirement --</option>
+              <option value="">-- Select a checkpoint --</option>
               {requirements.map((req) => (
                 <option key={req.id} value={req.id}>
                   {req.code}: {req.title} ({req.weightage} Marks)
@@ -177,21 +172,21 @@ export const EvidenceRequirementLinkingModal: React.FC<
               htmlFor="is_primary"
               className="text-xs font-semibold text-[#26332F] cursor-pointer"
             >
-              Set as Primary Documentary Evidence for this Subcriterion
+              Main document for this checkpoint
             </label>
           </div>
 
           {/* Relevance Note */}
           <div>
             <label className="block text-xs font-bold text-[#26332F] mb-1">
-              Relevance / Compliance Justification Note (Optional)
+              Note (optional)
             </label>
             <textarea
               rows={3}
               value={relevanceNote}
               onChange={(e) => setRelevanceNote(e.target.value)}
               maxLength={500}
-              placeholder="e.g., Section 3.1 contains the approved CIE-I syllabus question paper with Bloom's taxonomy mapping..."
+              placeholder="e.g., Contains the approved question paper with CO mapping..."
               className="w-full rounded-lg border border-[#D1D8CD] p-2.5 text-xs text-[#26332F] focus:border-[#185C4A] focus:outline-hidden"
             />
             <div className="mt-1 text-right text-[10px] text-[#78847F]">
@@ -201,9 +196,7 @@ export const EvidenceRequirementLinkingModal: React.FC<
 
           {/* Important note */}
           <p className="text-[11px] text-[#78847F] bg-[#F7F8F4] p-2.5 rounded border border-[#E3E7DE]">
-            * Note: Linking a document associates evidentiary backing with the requirement. It does
-            <strong> NOT</strong> automatically mark the requirement as evaluated or pass. Evaluation
-            is computed deterministically via the backend rule engine.
+            * Linking a document doesn&apos;t score the checkpoint by itself — run an evaluation separately to earn marks.
           </p>
 
           {/* Footer buttons */}
@@ -225,12 +218,12 @@ export const EvidenceRequirementLinkingModal: React.FC<
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  <span>Linking Evidence...</span>
+                  <span>Linking...</span>
                 </>
               ) : (
                 <>
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>Confirm Association</span>
+                  <span>Link Document</span>
                 </>
               )}
             </button>

@@ -7,10 +7,9 @@ Pydantic schemas for user management, HOD approval, and role assignments.
 
 from __future__ import annotations
 
-import uuid
-from typing import List, Optional
+from typing import List
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from app.models.user import UserAccountStatus, UserRoleName
 from app.schemas.auth import UserResponse

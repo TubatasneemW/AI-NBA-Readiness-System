@@ -119,10 +119,10 @@ export const EvidenceCategoryCard: React.FC<EvidenceCategoryCardProps> = ({
           type="button"
           onClick={() => onViewDocumentsClick(category)}
           className="flex items-center justify-center gap-1 rounded-lg border border-[#D1D8CD] bg-white py-1.5 px-2 text-[11px] font-semibold text-[#26332F] hover:bg-[#F7F8F4] transition-colors"
-          title="View files in vault"
+          title="View uploaded files"
         >
           <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#78847F]" />
-          <span className="truncate">Vault</span>
+          <span className="truncate">Files</span>
         </button>
       </div>
     </div>

@@ -82,11 +82,11 @@ export const AcademicCalculationsTab: React.FC<AcademicCalculationsTabProps> = (
         { id: "direct_attainment", label: "Direct Attainment & Marks", icon: BarChart3 },
         { id: "indirect_attainment", label: "Indirect Attainment & Surveys", icon: MessageSquare },
         { id: "copo_matrix", label: "CO-PO-PSO Matrix", icon: Layers },
-        { id: "evaluation_runner", label: "Deterministic Evaluation", icon: PlayCircle },
+        { id: "evaluation_runner", label: "Run Evaluation", icon: PlayCircle },
       ] as const)
     : ([
-        { id: "criterion_metrics", label: "Criterion Metrics & Indices", icon: Calculator },
-        { id: "evaluation_runner", label: "Deterministic Evaluation", icon: PlayCircle },
+        { id: "criterion_metrics", label: "Scores & Metrics", icon: Calculator },
+        { id: "evaluation_runner", label: "Run Evaluation", icon: PlayCircle },
       ] as const);
 
   if (isLoading) {
@@ -180,7 +180,7 @@ export const AcademicCalculationsTab: React.FC<AcademicCalculationsTabProps> = (
         {activeSubTab === "criterion_metrics" && (
           <CriterionMetricsSection
             criterionCode={criterionCode}
-            department={department || "AIML"}
+            department={department || "Computer Science & Engineering"}
             academicYearId={academicYearId || ""}
             onNavigateToEvidence={onNavigateToManualEntry}
           />
@@ -192,15 +192,15 @@ export const AcademicCalculationsTab: React.FC<AcademicCalculationsTabProps> = (
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-sm font-bold text-[#26332F]">
-                    Deterministic Criterion Evaluation Suite ({requirements.length} Requirements)
+                    Run Evaluation ({requirements.length} Requirements)
                   </h3>
                   <p className="text-xs text-[#78847F]">
-                    Execute official Python rules against backend curriculum and audit records. Evaluated scores are immutably logged to the database.
+                    Runs the official evaluation on your department&apos;s data. Results are saved automatically.
                   </p>
                 </div>
                 {!userIsHOD && (
                   <span className="rounded-md bg-[#FDF6E9] px-2.5 py-1 text-xs font-semibold text-[#9A6B1A] border border-[#F4E1BE]">
-                    Faculty View: Inspection Only
+                    Faculty: View Only
                   </span>
                 )}
               </div>
@@ -217,7 +217,7 @@ export const AcademicCalculationsTab: React.FC<AcademicCalculationsTabProps> = (
                     linkedDocuments={linkedDocs}
                     preflight={preflight}
                     isHOD={userIsHOD}
-                    department={department || "AIML"}
+                    department={department || "Computer Science & Engineering"}
                     academicYearId={academicYearId || ""}
                     onEvaluationComplete={onRefresh}
                   />

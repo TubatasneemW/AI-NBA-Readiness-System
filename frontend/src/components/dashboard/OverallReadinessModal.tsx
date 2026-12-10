@@ -85,10 +85,10 @@ export const OverallReadinessModal: React.FC<OverallReadinessModalProps> = ({
             </div>
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#438F83]">
-                Digital Twin Accreditation Engine
+                Overall NBA Readiness
               </span>
               <h3 className="text-base font-bold text-[#26332F]">
-                Institutional NBA Readiness Audit
+                Department Readiness Summary
               </h3>
               <p className="text-[11px] text-[#78847F]">
                 {department} • Academic Cycle {academicYearName}
@@ -140,7 +140,7 @@ export const OverallReadinessModal: React.FC<OverallReadinessModalProps> = ({
             </div>
 
             <div className="rounded-xl border border-[#E3E7DE] bg-white p-4 text-center shadow-2xs">
-              <span className="text-[10px] uppercase font-bold text-[#78847F] block">Open Compliance Gaps</span>
+              <span className="text-[10px] uppercase font-bold text-[#78847F] block">Open Gaps</span>
               <span className="text-2xl font-bold text-[#D99A35] mt-1 block">
                 {snapshot.open_gaps}
               </span>
@@ -161,7 +161,7 @@ export const OverallReadinessModal: React.FC<OverallReadinessModalProps> = ({
                     <th className="py-2.5 px-3 font-semibold">Title</th>
                     <th className="py-2.5 px-3 font-semibold text-center">Evaluated / Max</th>
                     <th className="py-2.5 px-3 font-semibold text-center">Readiness</th>
-                    <th className="py-2.5 px-3 font-semibold text-center">Checkpoints</th>
+                    <th className="py-2.5 px-3 font-semibold text-center">Requirements</th>
                     <th className="py-2.5 px-3 text-right">Action</th>
                   </tr>
                 </thead>
@@ -213,10 +213,10 @@ export const OverallReadinessModal: React.FC<OverallReadinessModalProps> = ({
           {/* Evaluation Coverage Disclaimer */}
           <div className="rounded-xl border border-[#E3E7DE] bg-[#F7F8F4] p-4 text-[11px] text-[#78847F] space-y-1">
             <span className="font-bold text-[#26332F] block">
-              Methodology & Non-Fabrication Guarantee:
+              How scores are calculated:
             </span>
             <p>
-              Under the institutional Digital Twin configuration, un-evaluated criteria (such as C1, C2, C4, C5, C6 in initial cycles) are <strong>never treated as failures or zeros</strong>. Readiness is reported with transparent disclosure of evaluation coverage ({coveragePct}% completed).
+              Criteria that have not been evaluated yet are <strong>not counted as failures</strong>. Your readiness percentage only reflects the criteria you have actually evaluated ({coveragePct}% coverage so far).
             </p>
           </div>
         </div>

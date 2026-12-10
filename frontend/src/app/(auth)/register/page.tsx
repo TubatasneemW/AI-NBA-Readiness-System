@@ -57,7 +57,7 @@ export default function RegisterPage() {
       email: "",
       faculty_id: "",
       designation: "Assistant Professor",
-      department: "Artificial Intelligence and Machine Learning",
+      department: "Computer Science & Engineering",
       contact_number: "",
       password: "",
       confirm_password: "",

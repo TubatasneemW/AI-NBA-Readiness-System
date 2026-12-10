@@ -12,19 +12,17 @@ from __future__ import annotations
 import io
 import re
 import uuid
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import openpyxl
-from openpyxl.styles import Font, PatternFill
+from openpyxl.styles import Font
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from sqlalchemy.orm import Session
 
-from app.models.academic import AcademicYear, Subject
-from app.models.curriculum import COPOMapping, CourseOutcome, StudentAssessmentMark
+from app.models.academic import Subject
 from app.models.faculty import FacultyProfile
 from app.models.faculty_data import FacultyContribution, FacultyQualification
 from app.models.phase4 import Document, NBACriterion, NBARequirement, RequirementEvidence

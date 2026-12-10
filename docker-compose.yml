@@ -1,1 +1,120 @@
-# docker-compose.yml
+# ============================================================
+# AI-NBA Readiness System — Docker Compose
+# Services: PostgreSQL (pgvector), Backend (FastAPI), AI Service (FastAPI), Frontend (Next.js)
+#
+# Usage:
+#   docker compose up --build          # first run (builds images)
+#   docker compose up -d               # detached mode
+#   docker compose down -v             # stop and remove volumes
+# ============================================================
+
+services:
+
+  # ----------------------------------------------------------
+  # PostgreSQL 16 with pgvector extension
+  # ----------------------------------------------------------
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: nba_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-nba_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-nba_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ----------------------------------------------------------
+  # Backend FastAPI service (port 8000)
+  # ----------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: nba_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-nba_db}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-nba-docker-dev-secret-key-replace-in-production-32b}
+      JWT_ALGORITHM: ${ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-480}
+      INITIAL_HOD_EMAIL: ${INITIAL_HOD_EMAIL:-hod@nba.edu}
+      INITIAL_HOD_PASSWORD: ${INITIAL_HOD_PASSWORD:-Hod@12345}
+      INITIAL_HOD_FACULTY_ID: ${INITIAL_HOD_FACULTY_ID:-HOD001}
+      INITIAL_HOD_NAME: ${INITIAL_HOD_NAME:-Head of Department}
+      INITIAL_HOD_DEPARTMENT: ${INITIAL_HOD_DEPARTMENT:-Artificial Intelligence & Machine Learning}
+      AI_SERVICE_BASE_URL: http://ai-service:8001
+      AI_SERVICE_TIMEOUT_SECONDS: ${AI_SERVICE_TIMEOUT_SECONDS:-30}
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+      GROQ_MODEL: ${GROQ_MODEL:-qwen/qwen3.8-27b}
+      MOCK_LLM: ${MOCK_LLM:-false}
+      APP_ENV: ${ENVIRONMENT:-production}
+      DOCUMENT_STORAGE_ROOT: /app/document_storage
+    ports:
+      - "8000:8000"
+    volumes:
+      - document_storage:/app/document_storage
+    command: >
+      sh -c "python -c \"from sqlalchemy import text; import app.models; from app.db.session import Base, engine; conn = engine.connect(); conn.execute(text('CREATE EXTENSION IF NOT EXISTS vector')); conn.commit(); conn.close(); Base.metadata.create_all(bind=engine)\" &&
+             python -m app.db.seed &&
+             python -m app.db.seed_phase4 &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  # ----------------------------------------------------------
+  # AI Service FastAPI service (port 8001)
+  # ----------------------------------------------------------
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: nba_ai_service
+    restart: unless-stopped
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+      GROQ_MODEL: ${GROQ_MODEL:-qwen/qwen3.8-27b}
+      MOCK_LLM: ${MOCK_LLM:-false}
+    ports:
+      - "8001:8001"
+    command: uvicorn main:app --host 0.0.0.0 --port 8001
+
+  # ----------------------------------------------------------
+  # Frontend Next.js service (port 3000)
+  # ----------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000/api/v1}
+        NEXT_PUBLIC_AI_SERVICE_URL: ${NEXT_PUBLIC_AI_SERVICE_URL:-http://localhost:8001}
+    container_name: nba_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - ai-service
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000/api/v1}
+      NEXT_PUBLIC_AI_SERVICE_URL: ${NEXT_PUBLIC_AI_SERVICE_URL:-http://localhost:8001}
+    ports:
+      - "3000:3000"
+
+# ----------------------------------------------------------
+# Named volumes
+# ----------------------------------------------------------
+volumes:
+  pgdata:
+    driver: local
+  document_storage:
+    driver: local

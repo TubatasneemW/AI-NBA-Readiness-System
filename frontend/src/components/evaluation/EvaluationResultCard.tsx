@@ -40,7 +40,7 @@ export const EvaluationResultCard: React.FC<EvaluationResultCardProps> = ({
             </span>
             <span className="text-xs text-[#78847F]">•</span>
             <span className="text-[11px] font-semibold text-[#438F83] bg-[#EAF3EF] px-2 py-0.5 rounded">
-              Mode: {evaluation.mode || "DETERMINISTIC"}
+              {evaluation.mode === "AI_ASSISTED" || evaluation.mode === "AI" ? "AI-assisted" : "Standard evaluation"}
             </span>
           </div>
           {requirementTitle && (
@@ -59,7 +59,7 @@ export const EvaluationResultCard: React.FC<EvaluationResultCardProps> = ({
       <div className="rounded-lg border border-[#E3E7DE] bg-[#F7F8F4] p-4">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-bold text-[#78847F] uppercase tracking-wider">
-            Attained Accreditation Score
+            Score Earned
           </span>
           <span className="text-base font-bold text-[#185C4A]">
             {evaluation.score_attained} / {evaluation.max_score} Marks
@@ -74,12 +74,12 @@ export const EvaluationResultCard: React.FC<EvaluationResultCardProps> = ({
         </div>
       </div>
 
-      {/* Deterministic Metrics Breakdown */}
+      {/* Evaluation Details */}
       {evaluation.deterministic_metrics &&
         Object.keys(evaluation.deterministic_metrics).length > 0 && (
           <div>
             <span className="text-[11px] font-bold text-[#78847F] uppercase tracking-wider block mb-2">
-              Audited Deterministic Metrics
+              Evaluation Details
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {Object.entries(evaluation.deterministic_metrics).map(([key, value]) => (
@@ -104,7 +104,7 @@ export const EvaluationResultCard: React.FC<EvaluationResultCardProps> = ({
         <div className="rounded-lg border border-[#F4E1BE] bg-[#FDF6E9] p-3 text-xs text-[#26332F]">
           <div className="flex items-center gap-1.5 font-bold text-[#9A6B1A] mb-1">
             <AlertTriangle className="h-4 w-4" />
-            <span>Rule Limitations & Audit Conditions</span>
+            <span>Notes & Limitations</span>
           </div>
           <ul className="list-disc list-inside space-y-0.5 text-[11px] text-[#78847F]">
             {evaluation.limitations.map((lim, idx) => (
@@ -116,7 +116,7 @@ export const EvaluationResultCard: React.FC<EvaluationResultCardProps> = ({
 
       {evaluation.notes && (
         <div className="text-xs text-[#78847F] bg-[#F7F8F4] p-3 rounded-lg border border-[#E3E7DE]">
-          <strong className="text-[#26332F]">Evaluator Notes:</strong> {evaluation.notes}
+          <strong className="text-[#26332F]">Notes:</strong> {evaluation.notes}
         </div>
       )}
 

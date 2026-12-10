@@ -77,8 +77,8 @@ export const COPOAttainmentOverviewChart: React.FC<COPOAttainmentOverviewChartPr
               unit="%"
             />
             <Tooltip
-              formatter={(value: any, name: any) => [
-                `${value}% Attained`,
+              formatter={(value, name) => [
+                `${value ?? 0}% Attained`,
                 name === "actual" ? "Actual Attainment" : "Target Threshold",
               ]}
               contentStyle={{

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { NBARequirement, DocumentItem } from "@/types/criteria";
+import { RequirementEvaluationOut } from "@/types/evaluation";
 import {
   Users,
   Award,
@@ -9,15 +10,9 @@ import {
   Clock,
   ShieldCheck,
   Play,
-  RotateCcw,
-  CheckCircle2,
-  AlertTriangle,
-  Info,
-  Loader2,
   Sparkles,
   BookOpen,
   DollarSign,
-  Briefcase,
   FileText,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
@@ -28,6 +23,7 @@ import {
 import { getC5SummaryApi } from "@/lib/api/criteriaData";
 import { useAuth } from "@/contexts/AuthContext";
 import { isHOD } from "@/lib/auth/authUtils";
+import { CriterionEvaluationRunner } from "./CriterionEvaluationRunner";
 
 interface C5CalculationsTabProps {
   requirements: NBARequirement[];
@@ -63,7 +59,7 @@ export const C5CalculationsTab: React.FC<C5CalculationsTabProps> = ({
   const [activeSubTab, setActiveSubTab] = useState<C5SubTab>("sfr");
   const [loadingContext, setLoadingContext] = useState<boolean>(true);
   const [evaluatingReq, setEvaluatingReq] = useState<string | null>(null);
-  const [evalResult, setEvalResult] = useState<Record<string, any>>({});
+  const [evalResult, setEvalResult] = useState<Record<string, RequirementEvaluationOut>>({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // 5.1 SFR State (20 marks)
@@ -151,8 +147,8 @@ export const C5CalculationsTab: React.FC<C5CalculationsTabProps> = ({
           const ctx = contextRes.value.context;
           if (ctx.years && Array.isArray(ctx.years) && ctx.years.length > 0) {
             setSfrYears(
-              ctx.years.map((y: any, i: number) => ({
-                year: y.year || `CAYm${i}`,
+              (ctx.years as Array<Record<string, unknown>>).map((y, i: number) => ({
+                year: String(y.year || `CAYm${i}`),
                 S: Number(y.S) || 300,
                 TF: Number(y.TF) || 18,
               }))
@@ -341,8 +337,9 @@ export const C5CalculationsTab: React.FC<C5CalculationsTabProps> = ({
       });
       setEvalResult((prev) => ({ ...prev, [reqId]: res }));
       if (onRefresh) onRefresh();
-    } catch (err: any) {
-      setErrorMessage(err?.response?.data?.detail || "Evaluation execution failed.");
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { detail?: string } } };
+      setErrorMessage(apiErr?.response?.data?.detail || "Evaluation execution failed.");
     } finally {
       setEvaluatingReq(null);
     }
@@ -408,7 +405,7 @@ export const C5CalculationsTab: React.FC<C5CalculationsTabProps> = ({
           { id: "rnd", label: "5.7 R&D (30m)", icon: DollarSign, score: rndScore, max: 30 },
           { id: "fpads", label: "5.8 FPADS (30m)", icon: FileText, score: fpadsScore, max: 30 },
           { id: "visiting", label: "5.9 Visiting Faculty (10m)", icon: Clock, score: visitingScore, max: 10 },
-          { id: "eval_runner", label: "Deterministic Evaluator", icon: Play, score: null, max: null },
+          { id: "eval_runner", label: "Run Evaluation", icon: Play, score: null, max: null },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeSubTab === tab.id;
@@ -730,86 +727,15 @@ export const C5CalculationsTab: React.FC<C5CalculationsTabProps> = ({
       )}
 
       {activeSubTab === "eval_runner" && (
-        <div className="space-y-4">
-          <div className="p-4 bg-white rounded-xl border border-[#E3E7DE] shadow-2xs">
-            <h3 className="text-sm font-bold text-[#26332F] mb-1">
-              Criterion 5 Deterministic Evaluation Runner
-            </h3>
-            <p className="text-xs text-[#78847F] mb-4">
-              Trigger exact Tier-II evaluation rules for all 9 Criterion 5 subcriteria.
-            </p>
-
-            {errorMessage && (
-              <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-
-            <div className="space-y-2.5">
-              {requirements
-                .filter((r) => r.is_active)
-                .map((req) => {
-                  const result = evalResult[req.id];
-                  const isEvaluating = evaluatingReq === req.id;
-                  return (
-                    <div
-                      key={req.id}
-                      className="p-3.5 rounded-lg border border-[#E3E7DE] bg-[#F7F8F4] flex flex-col md:flex-row items-start md:items-center justify-between gap-3"
-                    >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#185C4A]/10 text-[#185C4A]">
-                            {req.code}
-                          </span>
-                          <span className="text-xs font-bold text-[#26332F]">{req.title}</span>
-                          <span className="text-xs text-[#78847F]">({req.weightage} Marks)</span>
-                        </div>
-                        <div className="text-[11px] text-[#78847F] mt-1 font-mono">
-                          Rule: {req.evaluation_rule_key}
-                        </div>
-                        {result && (
-                          <div className="mt-2 text-xs font-semibold flex items-center gap-2">
-                            <span
-                              className={cn(
-                                "px-2 py-0.5 rounded text-[10px] font-bold",
-                                result.status === "PASS"
-                                  ? "bg-emerald-100 text-emerald-800"
-                                  : result.status === "WARNING"
-                                    ? "bg-amber-100 text-amber-800"
-                                    : "bg-red-100 text-red-800"
-                              )}
-                            >
-                              {result.status}
-                            </span>
-                            <span>Score Attained: {result.score_attained} / {result.max_score}</span>
-                          </div>
-                        )}
-                      </div>
-
-                      <button
-                        onClick={() => handleEvaluate(req.id, req.evaluation_rule_key)}
-                        disabled={isEvaluating}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#185C4A] text-white text-xs font-bold hover:bg-[#124739] disabled:opacity-50 transition-colors cursor-pointer shrink-0"
-                      >
-                        {isEvaluating ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            <span>Evaluating...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Play className="h-3.5 w-3.5" />
-                            <span>Run Rule Evaluation</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-        </div>
+        <CriterionEvaluationRunner
+          title="Evaluate Criterion 5 Requirements (200 marks)"
+          description="Run the official evaluation for all Criterion 5 requirements. Results are saved automatically."
+          requirements={requirements}
+          evaluatingReq={evaluatingReq}
+          evalResult={evalResult}
+          errorMessage={errorMessage}
+          onEvaluate={handleEvaluate}
+        />
       )}
     </div>
   );

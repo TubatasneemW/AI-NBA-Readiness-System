@@ -115,11 +115,11 @@ export const C3ReadinessModal: React.FC<C3ReadinessModalProps> = ({
               <span className="text-2xl font-bold text-[#185C4A] mt-1 block">
                 {readiness !== null && readiness !== undefined ? `${readiness.toFixed(1)}%` : "Not Evaluated"}
               </span>
-              <span className="text-[10px] text-[#78847F]">Statutory indicator</span>
+              <span className="text-[10px] text-[#78847F]">Official measure</span>
             </div>
 
             <div className="rounded-xl border border-[#E3E7DE] bg-white p-4 text-center shadow-2xs">
-              <span className="text-[10px] uppercase font-bold text-[#78847F] block">Evaluated Marks</span>
+              <span className="text-[10px] uppercase font-bold text-[#78847F] block">Score Earned</span>
               <span className="text-2xl font-bold text-[#26332F] mt-1 block">
                 {evaluatedCount > 0 ? evaluatedMarks.toFixed(1) : "—"}
                 <span className="text-xs text-[#78847F] font-normal"> / {maxMarks}</span>
@@ -132,7 +132,7 @@ export const C3ReadinessModal: React.FC<C3ReadinessModalProps> = ({
               <span className="text-2xl font-bold text-[#26332F] mt-1 block">
                 {evaluatedCount} of 8
               </span>
-              <span className="text-[10px] text-[#78847F]">Subcriteria completed</span>
+              <span className="text-[10px] text-[#78847F]">checkpoints done</span>
             </div>
 
             <div className="rounded-xl border border-[#E3E7DE] bg-white p-4 text-center shadow-2xs">
@@ -147,14 +147,14 @@ export const C3ReadinessModal: React.FC<C3ReadinessModalProps> = ({
           {/* 8 Subcriteria Table */}
           <div>
             <h4 className="text-xs font-bold text-[#26332F] mb-2.5">
-              Subcriteria Status Breakdown (8 Scored Checkpoints)
+              Checkpoint Scores (8 checkpoints, 120 marks)
             </h4>
             <div className="overflow-hidden rounded-xl border border-[#E3E7DE] bg-white shadow-2xs">
               <table className="w-full text-left">
                 <thead className="bg-[#F7F8F4] border-b border-[#E3E7DE] text-[11px] text-[#78847F]">
                   <tr>
                     <th className="py-2.5 px-3 font-semibold">Code</th>
-                    <th className="py-2.5 px-3 font-semibold">Subcriterion Requirement</th>
+                    <th className="py-2.5 px-3 font-semibold">Checkpoint</th>
                     <th className="py-2.5 px-3 font-semibold text-center">Max Marks</th>
                     <th className="py-2.5 px-3 font-semibold text-center">Attained</th>
                     <th className="py-2.5 px-3 font-semibold">Status</th>
@@ -193,7 +193,7 @@ export const C3ReadinessModal: React.FC<C3ReadinessModalProps> = ({
             <div className="rounded-xl border border-[#F2DEB5] bg-[#FDF8EE] p-4 space-y-1.5">
               <div className="flex items-center gap-2 text-[#9A6B1A] font-bold text-xs">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>{pendingReqs.length} Subcriterion Checkpoint(s) Pending Evaluation:</span>
+                <span>{pendingReqs.length} checkpoint(s) not yet evaluated:</span>
               </div>
               <ul className="list-disc pl-5 text-[11px] text-[#78847F] space-y-0.5">
                 {pendingReqs.map((pr) => (
@@ -203,7 +203,7 @@ export const C3ReadinessModal: React.FC<C3ReadinessModalProps> = ({
                 ))}
               </ul>
               <p className="text-[11px] text-[#9A6B1A] pt-1">
-                Note: Unevaluated subcriteria are NOT treated as zeroes. Complete deterministic evaluations from each subcriterion card to achieve 100% coverage.
+                Note: Unevaluated checkpoints are not counted as zero. Run evaluations from each checkpoint card to reach full coverage.
               </p>
             </div>
           )}

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { NBARequirement, DocumentItem } from "@/types/criteria";
+import { RequirementEvaluationOut } from "@/types/evaluation";
 import {
   Users,
   GraduationCap,
@@ -9,12 +10,7 @@ import {
   Trophy,
   Calculator,
   Play,
-  RotateCcw,
-  CheckCircle2,
-  AlertTriangle,
-  Info,
   Loader2,
-  ShieldAlert,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -54,7 +50,7 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
   const [activeSubTab, setActiveSubTab] = useState<C4SubTab>("enrolment");
   const [loadingContext, setLoadingContext] = useState<boolean>(true);
   const [evaluatingReq, setEvaluatingReq] = useState<string | null>(null);
-  const [evalResult, setEvalResult] = useState<Record<string, any>>({});
+  const [evalResult, setEvalResult] = useState<Record<string, RequirementEvaluationOut>>({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // 4.1 Enrolment Ratio State (3 years)
@@ -113,8 +109,8 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
         const ctx = data.context;
         if (ctx.years && Array.isArray(ctx.years)) {
           setEnrolmentYears(
-            ctx.years.map((y: any, i: number) => ({
-              year: y.year || `CAYm${i}`,
+            (ctx.years as Array<Record<string, unknown>>).map((y, i: number) => ({
+              year: String(y.year || `CAYm${i}`),
               N1: Number(y.N1) || 56,
               N4: Number(y.N4) || 4,
               N: Number(y.N) || 60,
@@ -123,8 +119,8 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
         }
         if (ctx.batches && Array.isArray(ctx.batches)) {
           setBatches(
-            ctx.batches.map((b: any, i: number) => ({
-              batch: b.batch || `CAYm${i + 1}`,
+            (ctx.batches as Array<Record<string, unknown>>).map((b, i: number) => ({
+              batch: String(b.batch || `CAYm${i + 1}`),
               A: Number(b.A) || 60,
               B: Number(b.B) || 50,
               withBacklog: Number(b.graduates_with_backlog) || 5,
@@ -135,8 +131,8 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
         }
         if (ctx.placement_years && Array.isArray(ctx.placement_years)) {
           setPlacementYears(
-            ctx.placement_years.map((p: any, i: number) => ({
-              year: p.year || `CAYm${i + 1}`,
+            (ctx.placement_years as Array<Record<string, unknown>>).map((p, i: number) => ({
+              year: String(p.year || `CAYm${i + 1}`),
               X: Number(p.X) || 44,
               Y: Number(p.Y) || 5,
               Z: Number(p.Z) || 2,
@@ -220,9 +216,9 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
     profTotalScore;
 
   // Trigger evaluation helper
-  const handleEvaluate = async (reqCode: string, context: Record<string, any>) => {
+  const handleEvaluate = async (reqCode: string, context: Record<string, unknown>) => {
     if (!isHodUser) {
-      setErrorMessage("Only HOD or Admin roles can trigger deterministic evaluations.");
+      setErrorMessage("Only HOD or Admin can run evaluations.");
       return;
     }
     const req = requirements.find((r) => r.code === reqCode);
@@ -246,8 +242,9 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
       });
       setEvalResult((prev) => ({ ...prev, [reqCode]: res }));
       onRefresh?.();
-    } catch (err: any) {
-      setErrorMessage(err.response?.data?.detail || err.message || "Evaluation failed.");
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { detail?: string } }; message?: string };
+      setErrorMessage(apiErr.response?.data?.detail || apiErr.message || "Evaluation failed.");
     } finally {
       setEvaluatingReq(null);
     }
@@ -259,7 +256,7 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
     { id: "academic_perf", label: "4.3 & 4.4 Academic Perf (30M)", icon: Calculator },
     { id: "placement", label: "4.5 Placement & Higher (40M)", icon: Briefcase },
     { id: "professional", label: "4.6 Professional (20M)", icon: Trophy },
-    { id: "eval_runner", label: "Deterministic Evaluator", icon: Play },
+    { id: "eval_runner", label: "Run Evaluation", icon: Play },
   ] as const;
 
   return (
@@ -425,7 +422,7 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
                 ) : (
                   <Play className="h-3.5 w-3.5" />
                 )}
-                <span>Run Deterministic Rule (4.1)</span>
+                <span>Evaluate (4.1)</span>
               </button>
             </div>
           </div>
@@ -539,7 +536,7 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
                 ) : (
                   <Play className="h-3.5 w-3.5" />
                 )}
-                <span>Run Deterministic Rule (4.2.1)</span>
+                <span>Evaluate (4.2.1)</span>
               </button>
             </div>
           </div>
@@ -634,7 +631,7 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
                 ) : (
                   <Play className="h-3.5 w-3.5" />
                 )}
-                <span>Run Deterministic Rule (4.2.2)</span>
+                <span>Evaluate (4.2.2)</span>
               </button>
             </div>
           </div>
@@ -755,7 +752,7 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
                 ) : (
                   <Play className="h-3.5 w-3.5" />
                 )}
-                <span>Run Deterministic Rule (4.3)</span>
+                <span>Evaluate (4.3)</span>
               </button>
             </div>
           </div>
@@ -871,7 +868,7 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
                 ) : (
                   <Play className="h-3.5 w-3.5" />
                 )}
-                <span>Run Deterministic Rule (4.4)</span>
+                <span>Evaluate (4.4)</span>
               </button>
             </div>
           </div>
@@ -1029,7 +1026,7 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
                 ) : (
                   <Play className="h-3.5 w-3.5" />
                 )}
-                <span>Run Deterministic Rule (4.5)</span>
+                <span>Evaluate (4.5)</span>
               </button>
             </div>
           </div>
@@ -1146,20 +1143,20 @@ export const C4CalculationsTab: React.FC<C4CalculationsTabProps> = ({
                 ) : (
                   <Play className="h-3.5 w-3.5" />
                 )}
-                <span>Run Deterministic Rule (4.6)</span>
+                <span>Evaluate (4.6)</span>
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Deterministic Evaluation Runner */}
+      {/* Evaluation Runner */}
       {activeSubTab === "eval_runner" && (
         <div className="space-y-4">
           <div className="rounded-xl border border-[#E3E7DE] bg-white p-5 shadow-xs">
-            <h3 className="text-sm font-bold text-[#26332F]">Criterion 4 Deterministic Evaluator (150 Marks)</h3>
+            <h3 className="text-sm font-bold text-[#26332F]">Evaluate Criterion 4 Requirements (150 marks)</h3>
             <p className="text-xs text-[#78847F] mt-1">
-              Select any C4 requirement to execute its authoritative deterministic rule engine and record an auditable evaluation snapshot.
+              Run the official evaluation for any Criterion 4 requirement. Results are saved automatically.
             </p>
 
             <div className="mt-4 divide-y divide-[#E3E7DE] border border-[#E3E7DE] rounded-lg overflow-hidden">

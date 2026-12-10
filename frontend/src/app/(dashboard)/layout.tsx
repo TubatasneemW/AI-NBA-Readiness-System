@@ -22,7 +22,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#F7F8F4] flex items-center justify-center">
-        <LoadingSpinner label="Authenticating session and loading institutional twin..." size="lg" />
+        <LoadingSpinner label="Loading your dashboard..." size="lg" />
       </div>
     );
   }
@@ -74,7 +74,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </main>
       </div>
 
-      {/* Persistent Floating RAG-Powered AI Chatbot */}
+      {/* Floating AI Assistant */}
       <FloatingChatbot />
     </div>
   );

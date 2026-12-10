@@ -24,17 +24,17 @@ export interface C3AttainmentResponse {
     indirect_weight: number;
   };
   total_students_assessed: number;
-  co_attainment: Record<string, any>;
-  po_pso_attainment: Record<string, any>;
+  co_attainment: Record<string, unknown>;
+  po_pso_attainment: Record<string, unknown>;
 }
 
 export interface C4SummaryResponse {
   department: string;
   academic_year_id?: string;
-  rule_evaluations: Record<string, any>;
-  cohort_metrics: any[];
+  rule_evaluations: Record<string, unknown>;
+  cohort_metrics: Record<string, unknown>[];
   placement_records_count: number;
-  professional_activities: any[];
+  professional_activities: Record<string, unknown>[];
   chart_series: {
     enrolment_trend: { year: string; ratio_pct: number }[];
     placement_trend: { year: string; placement_index: number }[];
@@ -46,12 +46,12 @@ export interface C5SummaryResponse {
   academic_year_id?: string;
   total_criterion5_marks: number;
   max_criterion5_marks: number;
-  rule_evaluations: Record<string, any>;
-  annual_metrics: any[];
-  innovations: any[];
-  development_activities: any[];
-  visiting_interactions: any[];
-  appraisal_records: any[];
+  rule_evaluations: Record<string, unknown>;
+  annual_metrics: Record<string, unknown>[];
+  innovations: Record<string, unknown>[];
+  development_activities: Record<string, unknown>[];
+  visiting_interactions: Record<string, unknown>[];
+  appraisal_records: Record<string, unknown>[];
   chart_series: {
     sfr_trend: { year: string; sfr: number }[];
     fqi_breakdown: { phd: number; pg: number; other: number };
@@ -61,14 +61,21 @@ export interface C5SummaryResponse {
 export interface C6SummaryResponse {
   department: string;
   academic_year_id?: string;
-  operational_indicators: Record<string, any>;
-  laboratories: any[];
-  equipment: any[];
-  technical_staff: any[];
-  additional_facilities: any[];
-  maintenance_records: any[];
-  project_labs: any[];
-  safety_records: any[];
+  operational_indicators: Record<string, unknown>;
+  laboratories: Array<{
+    id?: string;
+    name: string;
+    student_capacity?: number;
+    major_equipment_count?: number;
+    technical_staff_name?: string;
+    [key: string]: unknown;
+  }>;
+  equipment: Record<string, unknown>[];
+  technical_staff: Record<string, unknown>[];
+  additional_facilities: Record<string, unknown>[];
+  maintenance_records: Record<string, unknown>[];
+  project_labs: Record<string, unknown>[];
+  safety_records: Record<string, unknown>[];
   chart_series: {
     equipment_status: { working: number; repair_needed: number; decommissioned: number };
     lab_utilization: { lab_name: string; hours_per_week: number }[];
@@ -117,22 +124,22 @@ export async function getC4SummaryApi(
   return res.data;
 }
 
-export async function createC4CohortMetricApi(data: any): Promise<any> {
+export async function createC4CohortMetricApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c4/cohort-metrics", data);
   return res.data;
 }
 
-export async function deleteC4CohortMetricApi(itemId: string): Promise<any> {
+export async function deleteC4CohortMetricApi(itemId: string): Promise<Record<string, unknown>> {
   const res = await apiClient.delete(`/criteria-data/c4/cohort-metrics/${itemId}`);
   return res.data;
 }
 
-export async function createC4StudentOutcomeApi(data: any): Promise<any> {
+export async function createC4StudentOutcomeApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c4/student-outcomes", data);
   return res.data;
 }
 
-export async function createC4ProfessionalActivityApi(data: any): Promise<any> {
+export async function createC4ProfessionalActivityApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c4/professional-activities", data);
   return res.data;
 }
@@ -166,27 +173,27 @@ export async function getC5SummaryApi(
   return res.data;
 }
 
-export async function createC5AnnualMetricApi(data: any): Promise<any> {
+export async function createC5AnnualMetricApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c5/annual-metrics", data);
   return res.data;
 }
 
-export async function createC5TeachingInnovationApi(data: any): Promise<any> {
+export async function createC5TeachingInnovationApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c5/innovations", data);
   return res.data;
 }
 
-export async function createC5DevelopmentActivityApi(data: any): Promise<any> {
+export async function createC5DevelopmentActivityApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c5/development-activities", data);
   return res.data;
 }
 
-export async function createC5AppraisalRecordApi(data: any): Promise<any> {
+export async function createC5AppraisalRecordApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c5/appraisals", data);
   return res.data;
 }
 
-export async function createC5VisitingFacultyInteractionApi(data: any): Promise<any> {
+export async function createC5VisitingFacultyInteractionApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c5/visiting-interactions", data);
   return res.data;
 }
@@ -205,37 +212,37 @@ export async function getC6SummaryApi(
   return res.data;
 }
 
-export async function createC6LaboratoryApi(data: any): Promise<any> {
+export async function createC6LaboratoryApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c6/laboratories", data);
   return res.data;
 }
 
-export async function createC6EquipmentAssetApi(data: any): Promise<any> {
+export async function createC6EquipmentAssetApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c6/equipment", data);
   return res.data;
 }
 
-export async function createC6TechnicalStaffApi(data: any): Promise<any> {
+export async function createC6TechnicalStaffApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c6/technical-staff", data);
   return res.data;
 }
 
-export async function createC6AdditionalFacilityApi(data: any): Promise<any> {
+export async function createC6AdditionalFacilityApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c6/additional-facilities", data);
   return res.data;
 }
 
-export async function createC6MaintenanceRecordApi(data: any): Promise<any> {
+export async function createC6MaintenanceRecordApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c6/maintenance", data);
   return res.data;
 }
 
-export async function createC6ProjectLabRecordApi(data: any): Promise<any> {
+export async function createC6ProjectLabRecordApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c6/project-labs", data);
   return res.data;
 }
 
-export async function createC6SafetyRecordApi(data: any): Promise<any> {
+export async function createC6SafetyRecordApi(data: Record<string, unknown>): Promise<Record<string, unknown>> {
   const res = await apiClient.post("/criteria-data/c6/safety", data);
   return res.data;
 }

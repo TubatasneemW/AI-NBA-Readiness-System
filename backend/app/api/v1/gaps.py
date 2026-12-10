@@ -10,12 +10,11 @@ from __future__ import annotations
 import uuid
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_roles
 from app.db.session import get_db
-from app.models.academic import AcademicYear
 from app.models.phase5 import CorrectiveAction
 from app.models.user import User, UserRoleName
 from app.schemas.phase5 import (

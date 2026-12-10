@@ -16,7 +16,6 @@ from fastapi import HTTPException, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.models.academic import AcademicYear, FacultySubjectAssignment, Subject
 from app.models.phase4 import (
     Document,
     NBACriterion,

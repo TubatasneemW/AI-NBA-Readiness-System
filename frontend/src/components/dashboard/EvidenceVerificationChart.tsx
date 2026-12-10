@@ -88,10 +88,13 @@ export const EvidenceVerificationChart: React.FC<EvidenceVerificationChartProps>
                 ))}
               </Pie>
               <Tooltip
-                formatter={(value: any, name: any) => [
-                  `${value} document(s) (${((value / total) * 100).toFixed(1)}%)`,
-                  name,
-                ]}
+                formatter={(value, name) => {
+                  const numValue = Number(value ?? 0);
+                  return [
+                    `${numValue} document(s) (${((numValue / total) * 100).toFixed(1)}%)`,
+                    String(name ?? ""),
+                  ];
+                }}
                 contentStyle={{
                   backgroundColor: "#FFFFFF",
                   border: "1px solid #E3E7DE",

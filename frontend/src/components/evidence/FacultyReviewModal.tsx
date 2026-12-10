@@ -124,10 +124,10 @@ export const FacultyReviewModal: React.FC<FacultyReviewModalProps> = ({
             <Sparkles className="h-5 w-5 text-[#185C4A]" />
             <div>
               <h3 className="text-sm font-bold text-[#26332F]">
-                Faculty Review & AI Document Analysis
+                Review Document
               </h3>
               <p className="text-[11px] text-[#78847F]">
-                Verify AI analysis findings and confirm subcriterion evidence associations
+                Check the AI&apos;s findings and confirm which checkpoints this document supports
               </p>
             </div>
           </div>
@@ -175,7 +175,7 @@ export const FacultyReviewModal: React.FC<FacultyReviewModalProps> = ({
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[#185C4A]" />
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#185C4A]">
-                  AI Document Analysis Results
+                  What the AI Found
                 </h4>
               </div>
               <button
@@ -214,12 +214,12 @@ export const FacultyReviewModal: React.FC<FacultyReviewModalProps> = ({
                               <Check className="h-3.5 w-3.5 text-[#185C4A]" /> Yes
                             </span>
                           ) : (
-                            <span className="text-[#C65D55] font-semibold">No / OCR Needed</span>
+                            <span className="text-[#C65D55] font-semibold">No — hard to read</span>
                           )}
                         </td>
                       </tr>
                       <tr>
-                        <td className="py-2.5 px-3 font-medium text-[#26332F]">Relevant to Selected Subcriterion</td>
+                        <td className="py-2.5 px-3 font-medium text-[#26332F]">Relevant to selected checkpoint</td>
                         <td className="py-2.5 px-3">
                           {analysis.is_relevant ? (
                             <span className="inline-flex items-center gap-1 text-[#185C4A] font-semibold">

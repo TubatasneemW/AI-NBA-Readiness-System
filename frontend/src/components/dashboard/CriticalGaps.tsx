@@ -19,7 +19,7 @@ export const CriticalGaps: React.FC<CriticalGapsProps> = ({ gaps = [] }) => {
         <div>
           <h3 className="text-sm font-bold text-[#26332F]">Critical Accreditation Gaps</h3>
           <p className="mt-0.5 text-xs text-[#78847F]">
-            Unresolved deficiencies identified during deterministic rule checks
+            Unresolved issues found during evaluations
           </p>
         </div>
         <div className="flex items-center gap-1.5 rounded-full bg-[#FBEAE9] px-2.5 py-0.5 text-xs font-bold text-[#C65D55] border border-[#F2C7C4]">
@@ -34,9 +34,9 @@ export const CriticalGaps: React.FC<CriticalGapsProps> = ({ gaps = [] }) => {
             <div className="p-2.5 rounded-full bg-[#EAF3EF] text-[#185C4A] mb-2">
               <CheckCircle className="h-5 w-5" />
             </div>
-            <p className="text-xs font-semibold text-[#26332F]">No Critical Compliance Gaps</p>
+            <p className="text-xs font-semibold text-[#26332F]">No Critical Gaps</p>
             <p className="text-[11px] text-[#78847F] mt-0.5 max-w-xs">
-              All evaluated subcriteria currently satisfy the minimum deterministic thresholds.
+              All evaluated requirements currently meet the minimum standards.
             </p>
           </div>
         ) : (
@@ -72,7 +72,7 @@ export const CriticalGaps: React.FC<CriticalGapsProps> = ({ gaps = [] }) => {
                       href={criterionPath}
                       className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#185C4A] hover:underline"
                     >
-                      <span>Resolve in Workspace</span>
+                      <span>Open in Criterion</span>
                       <ArrowUpRight className="h-3 w-3" />
                     </Link>
                   </div>

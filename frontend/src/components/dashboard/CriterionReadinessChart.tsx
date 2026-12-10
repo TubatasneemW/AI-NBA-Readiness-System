@@ -61,7 +61,7 @@ export const CriterionReadinessChart: React.FC<CriterionReadinessChartProps> = (
             Criterion Readiness Comparison
           </h3>
           <p className="text-xs text-[#78847F]">
-            Direct compliance percentage across Tier-I Criteria 3 through 6
+            Readiness percentage across Criteria 3 to 6
           </p>
         </div>
       </div>
@@ -70,7 +70,7 @@ export const CriterionReadinessChart: React.FC<CriterionReadinessChartProps> = (
         <div className="flex flex-col items-center justify-center h-64 text-center rounded-lg border border-dashed border-[#E3E7DE] bg-[#F7F8F4] p-6">
           <p className="text-sm font-semibold text-[#26332F]">No Evaluations Executed</p>
           <p className="text-xs text-[#78847F] mt-1 max-w-sm">
-            Readiness percentages will appear here once deterministic evaluation rules are run.
+            Readiness percentages will appear here once you run an evaluation.
           </p>
         </div>
       ) : (
@@ -97,10 +97,13 @@ export const CriterionReadinessChart: React.FC<CriterionReadinessChartProps> = (
                 stroke="#C2DFD7"
               />
               <Tooltip
-                formatter={(value: any, _name: any, item: any) => [
-                  item.payload.isEvaluated ? `${value}% Readiness` : "Not Evaluated",
-                  item.payload.name,
-                ]}
+                formatter={(value, _name, item) => {
+                  const payload = item?.payload as { isEvaluated?: boolean; name?: string } | undefined;
+                  return [
+                    payload?.isEvaluated ? `${value ?? 0}% Readiness` : "Not Evaluated",
+                    payload?.name ?? "",
+                  ];
+                }}
                 contentStyle={{
                   backgroundColor: "#FFFFFF",
                   border: "1px solid #E3E7DE",

@@ -227,11 +227,11 @@ export const InspectionFindingsTable: React.FC<InspectionFindingsTableProps> = (
               onChange={(e) => setSelectedCriterion(e.target.value)}
               className="w-full py-1.5 px-2.5 text-xs rounded border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#185C4A] bg-white text-[#26332F]"
             >
-              <option value="ALL">All Criteria (C3–C6)</option>
-              <option value="C3">Criterion 3 (CO-PO Attainment)</option>
-              <option value="C4">Criterion 4 (Students Performance)</option>
-              <option value="C5">Criterion 5 (Faculty Cadre & Ratio)</option>
-              <option value="C6">Criterion 6 (Faculty Research)</option>
+              <option value="ALL">All Criteria</option>
+              <option value="C3">Criterion 3 (Course Outcomes)</option>
+              <option value="C4">Criterion 4 (Students&apos; Performance)</option>
+              <option value="C5">Criterion 5 (Faculty)</option>
+              <option value="C6">Criterion 6 (Facilities)</option>
               {criteria.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.code}: {c.name}

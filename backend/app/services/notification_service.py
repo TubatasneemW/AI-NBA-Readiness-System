@@ -18,7 +18,6 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models.phase5 import Notification, NotificationType
-from app.models.user import User
 
 
 class NotificationService:

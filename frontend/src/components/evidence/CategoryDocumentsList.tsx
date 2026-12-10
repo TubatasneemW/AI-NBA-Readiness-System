@@ -40,7 +40,7 @@ export const CategoryDocumentsList: React.FC<CategoryDocumentsListProps> = ({
   documents,
   requirements = [],
   onRefresh,
-  title = "Evidence Documents Vault",
+  title = "Documents",
 }) => {
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
@@ -137,7 +137,7 @@ export const CategoryDocumentsList: React.FC<CategoryDocumentsListProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search filename or hash..."
+              placeholder="Search by filename..."
               className="w-48 sm:w-64 rounded-lg border border-[#D1D8CD] py-1.5 pl-8 pr-3 text-xs text-[#26332F] focus:border-[#185C4A] focus:outline-hidden bg-white"
             />
           </div>
@@ -152,7 +152,7 @@ export const CategoryDocumentsList: React.FC<CategoryDocumentsListProps> = ({
             <option value="PROCESSED">Processed</option>
             <option value="PROCESSING">Processing</option>
             <option value="FAILED">Processing Failed</option>
-            <option value="VALIDATED">Validated / Verified</option>
+            <option value="VALIDATED">Verified</option>
             <option value="PENDING_REVIEW">Needs Review</option>
           </select>
         </div>
@@ -177,11 +177,11 @@ export const CategoryDocumentsList: React.FC<CategoryDocumentsListProps> = ({
         <div className="rounded-xl border border-dashed border-[#D1D8CD] bg-white p-8 text-center">
           <Layers className="mx-auto h-8 w-8 text-[#78847F]" />
           <h5 className="mt-2 text-sm font-bold text-[#26332F]">
-            No Documents Matching Criteria
+            No Documents Found
           </h5>
           <p className="mt-1 text-xs text-[#78847F]">
             {documents.length === 0
-              ? "No evidence files have been uploaded yet."
+              ? "No documents uploaded yet."
               : "Try adjusting your search query or filter."}
           </p>
         </div>
@@ -191,11 +191,11 @@ export const CategoryDocumentsList: React.FC<CategoryDocumentsListProps> = ({
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[#E3E7DE] bg-[#F7F8F4] text-[#78847F]">
                 <tr>
-                  <th className="py-3 px-4 font-semibold">Document & Hash</th>
+                  <th className="py-3 px-4 font-semibold">Document</th>
                   <th className="py-3 px-3 font-semibold">Version</th>
                   <th className="py-3 px-3 font-semibold">File Size</th>
-                  <th className="py-3 px-3 font-semibold">Processing Status</th>
-                  <th className="py-3 px-3 font-semibold">Evidence Status</th>
+                  <th className="py-3 px-3 font-semibold">Processing</th>
+                  <th className="py-3 px-3 font-semibold">Review</th>
                   <th className="py-3 px-3 font-semibold">Uploaded</th>
                   <th className="py-3 px-4 font-semibold text-right">Actions</th>
                 </tr>
@@ -277,7 +277,7 @@ export const CategoryDocumentsList: React.FC<CategoryDocumentsListProps> = ({
                           type="button"
                           onClick={() => setPreviewDoc(doc)}
                           className="rounded p-1.5 text-[#78847F] hover:bg-[#F0F4F2] hover:text-[#185C4A] transition-colors"
-                          title="Preview extracted OCR/RAG text"
+                          title="Preview extracted text"
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </button>

@@ -32,48 +32,51 @@ export const Header: React.FC = () => {
 
   const getPageInfo = () => {
     if (pathname === "/dashboard") {
-      return { title: "Accreditation Readiness Dashboard", category: "Overview" };
+      return { title: "Dashboard", category: "Overview" };
     }
     if (pathname === "/criteria/c3") {
       return {
-        title: "Criterion 3: Teaching-Learning and Assessment",
-        category: "Criteria Workspace",
+        title: "Criterion 3: Teaching-Learning & Assessment",
+        category: "Accreditation Criteria",
       };
     }
     if (pathname === "/criteria/c4") {
       return {
         title: "Criterion 4: Students' Performance",
-        category: "Criteria Workspace",
+        category: "Accreditation Criteria",
       };
     }
     if (pathname === "/criteria/c5") {
       return {
-        title: "Criterion 5: Faculty Information",
-        category: "Criteria Workspace",
+        title: "Criterion 5: Faculty Information & Contributions",
+        category: "Accreditation Criteria",
       };
     }
     if (pathname === "/criteria/c6") {
       return {
-        title: "Criterion 6: Faculty Contributions",
-        category: "Criteria Workspace",
+        title: "Criterion 6: Facilities & Technical Support",
+        category: "Accreditation Criteria",
       };
     }
     if (pathname === "/approvals") {
       return {
-        title: "Faculty Registration Approvals",
-        category: "HOD Governance",
+        title: "Faculty Approvals",
+        category: "HOD",
       };
     }
     if (pathname === "/notifications") {
-      return { title: "System Notifications", category: "Communications" };
+      return { title: "Notifications", category: "Account" };
     }
     if (pathname === "/profile") {
-      return { title: "Faculty Account Profile", category: "Account" };
+      return { title: "My Profile", category: "Account" };
     }
     if (pathname === "/settings") {
-      return { title: "Portal Configuration", category: "System" };
+      return { title: "Settings", category: "Account" };
     }
-    return { title: "Accreditation System", category: "Portal" };
+    if (pathname === "/virtual-inspection") {
+      return { title: "Inspection Simulator", category: "Overview" };
+    }
+    return { title: "NBA Readiness Portal", category: "Portal" };
   };
 
   const { title, category } = getPageInfo();
@@ -94,9 +97,11 @@ export const Header: React.FC = () => {
       <div className="flex items-center gap-4">
         {/* Context badge */}
         <div className="hidden md:flex items-center gap-2 rounded-md border border-[#E3E7DE] bg-[#F7F8F4] px-3 py-1.5 text-xs">
-          <span className="font-semibold text-[#185C4A]">AIML</span>
+          <span className="font-semibold text-[#185C4A]">
+            {user?.faculty_profile?.department?.replace("Computer Science & Engineering", "CSE") || "CSE"}
+          </span>
           <span className="text-[#9EABA5]">•</span>
-          <span className="text-[#78847F]">AY 2026–2027</span>
+          <span className="text-[#78847F]">AY 2026–27</span>
         </div>
 
         {/* Notifications Icon with Badge */}

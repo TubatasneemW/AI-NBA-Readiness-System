@@ -106,14 +106,14 @@ export const COAttainmentCalculator: React.FC<COAttainmentCalculatorProps> = ({
               Course Outcome (CO) Attainment Calculator
             </h3>
             <p className="text-xs text-[#78847F]">
-              Direct calculation based on continuous internal evaluations (CIE), semester exams (SEE), and exit surveys.
+              Combines class tests, semester exams, and student feedback surveys.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="flex flex-col">
               <label htmlFor="subject-select" className="text-[10px] font-bold uppercase text-[#78847F]">
-                Active AIML Subject
+                Subject
               </label>
               <select
                 id="subject-select"
@@ -139,7 +139,7 @@ export const COAttainmentCalculator: React.FC<COAttainmentCalculatorProps> = ({
               className="mt-4 flex items-center gap-1.5 rounded-lg border border-[#D1D8CD] bg-[#F7F8F4] px-3 py-2 text-xs font-semibold text-[#185C4A] hover:bg-[#EAF3EF] transition-colors"
             >
               <Settings2 className="h-4 w-4 text-[#438F83]" />
-              <span>{attainmentSettings.isConfigured ? "Attainment Rules" : "Configure Rules"}</span>
+              <span>{attainmentSettings.isConfigured ? "Calculation Settings" : "Set Up Calculation"}</span>
             </button>
           </div>
         </div>
@@ -153,15 +153,15 @@ export const COAttainmentCalculator: React.FC<COAttainmentCalculatorProps> = ({
             <div className="flex-1 space-y-1">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#9A6B1A]">
-                  NEEDS RULE CLARIFICATION — NBA Requirement REQ_3_7 / REQ_3_8
+                  SETUP NEEDED — CO & PO Attainment Scores
                 </h4>
                 <StatusBadge status="NEEDS_RULE_CLARIFICATION" size="sm" />
               </div>
               <p className="text-xs text-[#26332F] leading-relaxed">
-                NBA Tier-I accreditation guidelines require every institution to officially define, approve, and document its specific direct and indirect Course Outcome attainment methodology (including benchmark target percentages, attainment levels 1–3, and direct/indirect weight distribution).
+                NBA requires your department to officially decide how Course Outcome attainment is calculated — target percentages, scoring levels, and how much weight tests vs surveys carry.
               </p>
               <div className="mt-2 text-[11px] text-[#78847F] bg-white/70 rounded-md p-2.5 border border-[#F4E1BE]">
-                <strong className="text-[#26332F]">Deterministic Rule Guardrail:</strong> Backend rule <code className="font-mono text-[#185C4A]">criterion3.co_attainment_tools</code> returns status <code className="font-mono text-[#9A6B1A]">NEEDS_RULE_CLARIFICATION</code> whenever unconfigured. Attainment marks cannot be fabricated or awarded arbitrarily without documented departmental approval.
+                <strong className="text-[#26332F]">Why this matters:</strong> Until your HOD approves these settings, attainment scores can&apos;t be calculated — the system won&apos;t guess numbers.
               </div>
               {isHOD ? (
                 <div className="pt-2">
@@ -171,12 +171,12 @@ export const COAttainmentCalculator: React.FC<COAttainmentCalculatorProps> = ({
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[#185C4A] px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-[#13493B]"
                   >
                     <Sliders className="h-3.5 w-3.5" />
-                    <span>Ratify Departmental Attainment Thresholds (HOD Action)</span>
+                    <span>Approve Calculation Settings (HOD)</span>
                   </button>
                 </div>
               ) : (
                 <p className="pt-1 text-[11px] text-[#78847F] italic">
-                  Note: As Faculty, you can preview the formula below. Formal ratification of institutional thresholds must be approved by the HOD.
+                  Note: You can preview the formula below. Your HOD must approve the settings before scores are counted.
                 </p>
               )}
             </div>
@@ -190,7 +190,7 @@ export const COAttainmentCalculator: React.FC<COAttainmentCalculatorProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-[#185C4A]">
-                    Institutional Attainment Methodology Ratified
+                    Attainment Calculation Approved
                   </h4>
                   <span className="rounded bg-white px-2 py-0.5 text-[10px] font-bold text-[#185C4A] border border-[#C2DFD7]">
                     Active Formula
@@ -475,13 +475,13 @@ export const COAttainmentCalculator: React.FC<COAttainmentCalculatorProps> = ({
           <div className="flex items-center gap-2">
             <Info className="h-4 w-4 text-[#438F83]" />
             <span className="text-[#78847F]">
-              NBA Tier-I direct attainment: Level 3 (&ge;70% students), Level 2 (60–69%), Level 1 (50–59%), Level 0 (&lt;50%).
+              Level 3 needs &ge;70% of students, Level 2 is 60–69%, Level 1 is 50–59%, below 50% is Level 0.
             </span>
           </div>
           <div className="flex items-center gap-3">
             <span className="font-semibold text-[#26332F]">Overall CO Attainment Score:</span>
             <span className="rounded-lg bg-[#185C4A] px-3 py-1 font-bold text-white shadow-xs">
-              {attainmentSettings.isConfigured ? `${averageAttainmentScore} / 25.0` : "Needs Clarification"}
+              {attainmentSettings.isConfigured ? `${averageAttainmentScore} / 25.0` : "Not set up"}
             </span>
           </div>
         </div>
@@ -495,7 +495,7 @@ export const COAttainmentCalculator: React.FC<COAttainmentCalculatorProps> = ({
               <div className="flex items-center gap-2">
                 <Sliders className="h-5 w-5 text-[#185C4A]" />
                 <h3 className="text-sm font-bold text-[#26332F]">
-                  Institutional Attainment Methodology Configuration
+                  Attainment Calculation Settings
                 </h3>
               </div>
               <button
@@ -510,13 +510,13 @@ export const COAttainmentCalculator: React.FC<COAttainmentCalculatorProps> = ({
             <div className="mt-4 space-y-4 text-xs">
               <div className="rounded-lg bg-[#F7F8F4] p-3 border border-[#E3E7DE] text-[#26332F]">
                 <p className="leading-relaxed">
-                  Per NBA Manual 2026 Tier-I, attainment calculations require explicit institutional thresholds. Configuring these parameters removes the <code>NEEDS_RULE_CLARIFICATION</code> guardrail for REQ_3_7 and REQ_3_8.
+                  NBA requires your department to set its own thresholds for attainment calculations. Saving these settings turns on scoring for checkpoints 3.7 and 3.8.
                 </p>
               </div>
 
               <div>
                 <label className="font-semibold text-[#26332F] block">
-                  Student Target Mark Threshold (% of Max Marks in component)
+                  Passing mark for a student (% of marks in a component)
                 </label>
                 <div className="mt-1 flex items-center gap-2">
                   <input
@@ -534,7 +534,7 @@ export const COAttainmentCalculator: React.FC<COAttainmentCalculatorProps> = ({
 
               <div>
                 <label className="font-semibold text-[#26332F] block">
-                  Student Attainment Threshold (% of students required for Level 3)
+                  Students needed for top level (%)
                 </label>
                 <div className="mt-1 flex items-center gap-2">
                   <input

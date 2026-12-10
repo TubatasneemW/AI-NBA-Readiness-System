@@ -9,14 +9,13 @@ and role-based access control (RBAC).
 from __future__ import annotations
 
 import uuid
-from typing import Callable, List, Optional
+from typing import Callable, Optional
 
 import jwt
 from fastapi import Depends, HTTPException, Security, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
 from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.models.user import User, UserAccountStatus

@@ -97,7 +97,7 @@ export const SubcriterionDetailModal: React.FC<SubcriterionDetailModalProps> = (
         notes: `Deterministic evaluation triggered from ${subcriterion.num} subcriterion card`,
       });
 
-      const findings = (resp as any).ai_findings || {};
+      const findings = resp.ai_findings || {};
       const readinessPct =
         typeof findings.readiness_percentage === "number"
           ? findings.readiness_percentage
@@ -152,7 +152,7 @@ export const SubcriterionDetailModal: React.FC<SubcriterionDetailModalProps> = (
             </span>
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#438F83]">
-                NBA Tier-I Subcriterion Detail
+                Checkpoint Detail
               </span>
               <h3 className="text-base font-bold text-[#26332F]">
                 {subcriterion.name}
@@ -214,7 +214,7 @@ export const SubcriterionDetailModal: React.FC<SubcriterionDetailModalProps> = (
               <span className="text-base font-bold text-[#26332F]">{subcriterion.max} Marks</span>
             </div>
             <div className="rounded-xl border border-[#E3E7DE] bg-[#F7F8F4] p-3">
-              <span className="text-[10px] uppercase font-bold text-[#78847F] block">Evaluated Score</span>
+              <span className="text-[10px] uppercase font-bold text-[#78847F] block">Score Earned</span>
               <span className="text-base font-bold text-[#185C4A]">
                 {subcriterion.isEvaluated ? `${subcriterion.obtained.toFixed(1)} Marks` : "Not Evaluated"}
               </span>
@@ -236,11 +236,11 @@ export const SubcriterionDetailModal: React.FC<SubcriterionDetailModalProps> = (
           {/* Rule Key & Details */}
           <div className="rounded-xl border border-[#E3E7DE] bg-white p-4 space-y-2">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="font-mono text-[#438F83] bg-[#EAF3EF] px-2 py-0.5 rounded">
-                Rule Key: {requirement?.evaluation_rule_key || "criterion3.rule"}
+              <span className="text-[#78847F]">
+                Evaluated using the official NBA rule for this checkpoint
               </span>
               <span className="text-[#78847F]">
-                {requirement?.is_mandatory ? "* Mandatory Checkpoint" : "Standard Checkpoint"}
+                {requirement?.is_mandatory ? "Required" : "Optional"}
               </span>
             </div>
             {requirement?.description && (
@@ -255,10 +255,10 @@ export const SubcriterionDetailModal: React.FC<SubcriterionDetailModalProps> = (
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-xs font-bold text-[#26332F]">
-                  Associated Evidence Documents ({linkedDocs.length})
+                  Linked Documents ({linkedDocs.length})
                 </h4>
                 <p className="text-[11px] text-[#78847F]">
-                  Documents linked to this subcriterion and reviewed by faculty
+                  Documents that support this checkpoint
                 </p>
               </div>
               <button
@@ -267,7 +267,7 @@ export const SubcriterionDetailModal: React.FC<SubcriterionDetailModalProps> = (
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#185C4A] bg-[#EAF3EF] px-3 py-1.5 text-xs font-semibold text-[#185C4A] hover:bg-[#D4E8E1] transition-colors"
               >
                 <UploadCloud className="h-3.5 w-3.5" />
-                <span>Upload New Evidence</span>
+                <span>Upload Document</span>
               </button>
             </div>
 
@@ -315,7 +315,7 @@ export const SubcriterionDetailModal: React.FC<SubcriterionDetailModalProps> = (
                           className="inline-flex items-center gap-1 rounded-md border border-[#C2DFD7] bg-[#EAF3EF] px-2.5 py-1 text-[11px] font-semibold text-[#185C4A] hover:bg-[#D4E8E1] transition-colors"
                         >
                           <Sparkles className="h-3 w-3" />
-                          <span>Review Analysis</span>
+                          <span>Review</span>
                         </button>
                         <button
                           type="button"
@@ -333,9 +333,9 @@ export const SubcriterionDetailModal: React.FC<SubcriterionDetailModalProps> = (
             ) : (
               <div className="rounded-xl border border-dashed border-[#E3E7DE] bg-[#F7F8F4] p-6 text-center space-y-2">
                 <FileText className="h-8 w-8 text-[#78847F] mx-auto opacity-50" />
-                <p className="text-xs font-semibold text-[#26332F]">No Evidence Uploaded Yet</p>
+                <p className="text-xs font-semibold text-[#26332F]">No Documents Yet</p>
                 <p className="text-[11px] text-[#78847F]">
-                  Upload assessment records, rubrics, question papers, or attainment sheets to satisfy this checkpoint.
+                  Upload marksheets, rubrics, question papers, or attainment records that prove this checkpoint is met.
                 </p>
                 <button
                   type="button"
@@ -343,7 +343,7 @@ export const SubcriterionDetailModal: React.FC<SubcriterionDetailModalProps> = (
                   className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#185C4A] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#124739] transition-colors"
                 >
                   <UploadCloud className="h-3.5 w-3.5" />
-                  <span>Upload Evidence Now</span>
+                  <span>Upload Document</span>
                 </button>
               </div>
             )}
@@ -371,7 +371,7 @@ export const SubcriterionDetailModal: React.FC<SubcriterionDetailModalProps> = (
             ) : (
               <Play className="h-3.5 w-3.5 fill-current" />
             )}
-            <span>Evaluate {subcriterion.num}</span>
+            <span>Run Evaluation</span>
           </button>
         </div>
       </div>

@@ -18,7 +18,7 @@ export const EvaluationStatusCard: React.FC<EvaluationStatusCardProps> = ({ over
       label: "Passed Criteria Requirements",
       count: passed,
       icon: <CheckCircle2 className="h-4 w-4 text-[#185C4A]" />,
-      desc: "Fully meet deterministic compliance rules",
+      desc: "Fully meet NBA evaluation rules",
       bg: "bg-[#EAF3EF]",
       border: "border-[#C2DFD7]",
       text: "text-[#185C4A]",
@@ -45,7 +45,7 @@ export const EvaluationStatusCard: React.FC<EvaluationStatusCardProps> = ({ over
       label: "Pending Evaluation Execution",
       count: Math.max(0, unevaluated),
       icon: <HelpCircle className="h-4 w-4 text-[#78847F]" />,
-      desc: "No deterministic rule run executed yet",
+      desc: "Evaluation has not been run yet",
       bg: "bg-[#F7F8F4]",
       border: "border-[#E3E7DE]",
       text: "text-[#78847F]",
@@ -54,9 +54,9 @@ export const EvaluationStatusCard: React.FC<EvaluationStatusCardProps> = ({ over
 
   return (
     <div className="rounded-xl border border-[#E3E7DE] bg-white p-6 shadow-xs">
-      <h3 className="text-sm font-bold text-[#26332F]">Deterministic Evaluation Status</h3>
+      <h3 className="text-sm font-bold text-[#26332F]">Evaluation Status</h3>
       <p className="mt-0.5 text-xs text-[#78847F]">
-        Automated rule execution results across 36 subcriteria requirements
+        Results across all 36 requirements
       </p>
 
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

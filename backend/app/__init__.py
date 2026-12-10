@@ -3,7 +3,6 @@
 AI-NBA Readiness System — Backend application package.
 """
 
-import sys
 import typing
 
 # Compatibility patch for SQLAlchemy 2.0.x on Python 3.14+

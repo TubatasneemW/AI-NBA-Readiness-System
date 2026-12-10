@@ -225,19 +225,19 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#185C4A]">
             <Layers className="h-4 w-4" />
-            <span>NBA Evidence Management System • {criterionCode}</span>
+            <span>Documents • {criterionCode}</span>
             {isHodOrAdmin && (
               <span className="flex items-center gap-1 rounded bg-[#EAF3EF] px-2 py-0.5 text-[10px] text-[#185C4A] border border-[#BDD9CE]">
                 <ShieldCheck className="h-3 w-3" />
-                HOD Scrutiny Mode
+                HOD Review Mode
               </span>
             )}
           </div>
           <h3 className="text-base font-bold text-[#26332F] mt-0.5">
-            Evidence Vault & Academic Repository • {criterionTitle}
+            Documents • {criterionTitle}
           </h3>
           <p className="mt-1 text-xs text-[#78847F]">
-            Cryptographically sealed files backing Criterion 3 subcriteria (3.1 to 3.8). Multi-stage verification pipeline.
+            Upload and manage documents that support this criterion&apos;s requirements. Files are checked before being used in evaluations.
           </p>
         </div>
 
@@ -250,7 +250,7 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
             title="Refresh documents and processing statuses"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin text-[#185C4A]" : "text-[#78847F]"}`} />
-            <span>Refresh Vault</span>
+            <span>Refresh</span>
           </button>
 
           <button
@@ -283,7 +283,7 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
           </div>
           <div className="mt-2">
             <span className="text-2xl font-bold text-[#26332F]">{totalCount}</span>
-            <p className="mt-0.5 text-[11px] text-[#78847F]">Active files in C3 vault</p>
+            <p className="mt-0.5 text-[11px] text-[#78847F]">Documents uploaded</p>
           </div>
         </div>
 
@@ -296,7 +296,7 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
           <div className="mt-2">
             <span className="text-2xl font-bold text-[#185C4A]">{processedCount}</span>
             <span className="text-xs text-[#78847F] ml-1">of {totalCount}</span>
-            <p className="mt-0.5 text-[11px] text-[#78847F]">OCR & RAG indexed</p>
+            <p className="mt-0.5 text-[11px] text-[#78847F]">Text extracted & indexed</p>
           </div>
         </div>
 
@@ -350,7 +350,7 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search documents by name or SHA-256 hash..."
+              placeholder="Search documents by name..."
               className="w-full rounded-lg border border-[#D1D8CD] py-2 pl-9 pr-3 text-xs text-[#26332F] focus:border-[#185C4A] focus:outline-hidden"
             />
           </div>
@@ -362,7 +362,7 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
               onChange={(e) => setSelectedSubcriterion(e.target.value)}
               className="w-full rounded-lg border border-[#D1D8CD] bg-white px-3 py-2 text-xs text-[#26332F] focus:border-[#185C4A]"
             >
-              <option value="ALL">All Subcriteria (3.1 - 3.8)</option>
+              <option value="ALL">All Checkpoints</option>
               {activeRequirements.map((req) => (
                 <option key={req.code} value={req.code}>
                   {req.code}: {req.title.substring(0, 24)}...
@@ -398,7 +398,7 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
             onChange={(e) => setSelectedProcessing(e.target.value)}
             className="rounded-md border border-[#D1D8CD] bg-white px-2 py-1 text-xs text-[#26332F]"
           >
-            <option value="ALL">All Processing</option>
+            <option value="ALL">Any Status</option>
             <option value="PROCESSED">Processed</option>
             <option value="PROCESSING">Processing</option>
             <option value="UPLOADED">Waiting</option>
@@ -458,29 +458,29 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
         <div className="rounded-xl border border-dashed border-[#D1D8CD] bg-white p-12 text-center">
           <Layers className="mx-auto h-10 w-10 text-[#78847F]" />
           <h4 className="mt-3 text-sm font-bold text-[#26332F]">
-            No Evidence Documents Found
+            No Documents Found
           </h4>
           <p className="mt-1 text-xs text-[#78847F] max-w-sm mx-auto">
             {documents.length === 0
-              ? "No documents have been uploaded to Criterion 3 yet. Use the 'Upload Document' button above to upload PDF syllabi, exam papers, or Excel marksheets."
-              : "No documents match your active filter criteria. Try resetting filters."}
+              ? "No documents uploaded yet. Use 'Upload Document' to add PDFs, exam papers, or Excel marksheets."
+              : "No documents match your filters. Try resetting filters."}
           </p>
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-[#E3E7DE] bg-white shadow-xs">
           <div className="p-3 bg-[#F7F8F4] border-b border-[#E3E7DE] flex items-center justify-between text-xs text-[#78847F]">
             <span className="font-semibold text-[#26332F]">
-              Showing {filteredDocuments.length} of {documents.length} Evidence Documents
+              Showing {filteredDocuments.length} of {documents.length} documents
             </span>
-            <span>Cryptographically sealed under SHA-256</span>
+            <span>Files stored securely</span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[#E3E7DE] bg-[#FDFDFD] text-[#78847F]">
                 <tr>
-                  <th className="py-3 px-4 font-semibold">Document & Hash</th>
-                  <th className="py-3 px-3 font-semibold">Linked Subcriteria</th>
+                  <th className="py-3 px-4 font-semibold">Document</th>
+                  <th className="py-3 px-3 font-semibold">Linked Checkpoints</th>
                   <th className="py-3 px-3 font-semibold">Size</th>
                   <th className="py-3 px-3 font-semibold">Processing</th>
                   <th className="py-3 px-3 font-semibold">Faculty Confirmation</th>
@@ -625,7 +625,7 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
                               type="button"
                               onClick={() => setExcelDoc(doc)}
                               className="rounded p-1.5 text-[#185C4A] hover:bg-[#EAF3EF] transition-colors"
-                              title="Ingest & Parse Excel Spreadsheet Data"
+                              title="Import data from Excel"
                             >
                               <FileSpreadsheet className="h-3.5 w-3.5" />
                             </button>
@@ -636,7 +636,7 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
                             type="button"
                             onClick={() => setPreviewDoc(doc)}
                             className="rounded p-1.5 text-[#78847F] hover:bg-[#F0F4F2] hover:text-[#185C4A] transition-colors"
-                            title="Preview extracted OCR/RAG text chunks"
+                            title="Preview extracted text"
                           >
                             <Eye className="h-3.5 w-3.5" />
                           </button>
@@ -667,7 +667,7 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
                             type="button"
                             onClick={() => setConfirmDoc(doc)}
                             className="rounded p-1.5 text-[#78847F] hover:bg-[#EAF3EF] hover:text-[#185C4A] transition-colors"
-                            title="Faculty Attestation / Confirmation"
+                            title="Review & confirm this document"
                           >
                             <FileCheck className="h-3.5 w-3.5" />
                           </button>
@@ -734,7 +734,7 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
               <div className="flex items-center gap-2">
                 <UploadCloud className="h-5 w-5 text-[#185C4A]" />
                 <h3 className="text-sm font-bold text-[#26332F]">
-                  Upload Criterion 3 Evidence Document
+                  Upload Document — {criterionCode}
                 </h3>
               </div>
               <button
@@ -749,7 +749,7 @@ export const EvidenceTab: React.FC<EvidenceTabProps> = ({
             <DocumentUploader
               academicYearId={academicYearId}
               department={department}
-              categoryTitle="Criterion 3 Evidence"
+              categoryTitle={`${criterionCode} Documents`}
               onUploadComplete={() => {
                 setIsUploadOpen(false);
                 handleRefresh();

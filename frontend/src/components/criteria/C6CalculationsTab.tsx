@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { NBARequirement, DocumentItem } from "@/types/criteria";
+import { RequirementEvaluationOut } from "@/types/evaluation";
 import {
   Cpu,
   Layers,
@@ -9,14 +10,7 @@ import {
   Hammer,
   ShieldCheck,
   Play,
-  RotateCcw,
   CheckCircle2,
-  AlertTriangle,
-  Info,
-  Loader2,
-  Users,
-  Server,
-  Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -26,6 +20,7 @@ import {
 import { getC6SummaryApi } from "@/lib/api/criteriaData";
 import { useAuth } from "@/contexts/AuthContext";
 import { isHOD } from "@/lib/auth/authUtils";
+import { CriterionEvaluationRunner } from "./CriterionEvaluationRunner";
 
 interface C6CalculationsTabProps {
   requirements: NBARequirement[];
@@ -57,7 +52,7 @@ export const C6CalculationsTab: React.FC<C6CalculationsTabProps> = ({
   const [activeSubTab, setActiveSubTab] = useState<C6SubTab>("laboratories");
   const [loadingContext, setLoadingContext] = useState<boolean>(true);
   const [evaluatingReq, setEvaluatingReq] = useState<string | null>(null);
-  const [evalResult, setEvalResult] = useState<Record<string, any>>({});
+  const [evalResult, setEvalResult] = useState<Record<string, RequirementEvaluationOut>>({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // 6.1 Laboratories State (30 marks)
@@ -141,38 +136,38 @@ export const C6CalculationsTab: React.FC<C6CalculationsTabProps> = ({
           const ctx = contextRes.value.context;
           setLabState((prev) => ({
             ...prev,
-            scoreAdequacy: ctx.score_adequacy_20 ?? prev.scoreAdequacy,
-            scoreStaffAdequacy: ctx.score_staff_adequacy_5 ?? prev.scoreStaffAdequacy,
-            scoreStaffQualified: ctx.score_staff_qualified_5 ?? prev.scoreStaffQualified,
-            labsCount: ctx.labs_count ?? prev.labsCount,
-            labsWithoutStaff: ctx.labs_without_staff ?? prev.labsWithoutStaff,
-            technicalStaffCount: ctx.technical_staff_count ?? prev.technicalStaffCount,
+            scoreAdequacy: typeof ctx.score_adequacy_20 === "number" ? ctx.score_adequacy_20 : prev.scoreAdequacy,
+            scoreStaffAdequacy: typeof ctx.score_staff_adequacy_5 === "number" ? ctx.score_staff_adequacy_5 : prev.scoreStaffAdequacy,
+            scoreStaffQualified: typeof ctx.score_staff_qualified_5 === "number" ? ctx.score_staff_qualified_5 : prev.scoreStaffQualified,
+            labsCount: typeof ctx.labs_count === "number" ? ctx.labs_count : prev.labsCount,
+            labsWithoutStaff: typeof ctx.labs_without_staff === "number" ? ctx.labs_without_staff : prev.labsWithoutStaff,
+            technicalStaffCount: typeof ctx.technical_staff_count === "number" ? ctx.technical_staff_count : prev.technicalStaffCount,
           }));
 
           setAdditionalFacilities((prev) => ({
             ...prev,
-            scoreAvailability: ctx.score_availability_10 ?? prev.scoreAvailability,
-            scoreUtilization: ctx.score_utilization_10 ?? prev.scoreUtilization,
-            scorePoPso: ctx.score_po_pso_5 ?? prev.scorePoPso,
-            facilitiesCount: ctx.facilities_count ?? prev.facilitiesCount,
+            scoreAvailability: typeof ctx.score_availability_10 === "number" ? ctx.score_availability_10 : prev.scoreAvailability,
+            scoreUtilization: typeof ctx.score_utilization_10 === "number" ? ctx.score_utilization_10 : prev.scoreUtilization,
+            scorePoPso: typeof ctx.score_po_pso_5 === "number" ? ctx.score_po_pso_5 : prev.scorePoPso,
+            facilitiesCount: typeof ctx.facilities_count === "number" ? ctx.facilities_count : prev.facilitiesCount,
           }));
 
           setMaintenanceData((prev) => ({
             ...prev,
-            reviewerScore: ctx.reviewer_score ?? prev.reviewerScore,
-            overdueCount: ctx.overdue_maintenance_count ?? prev.overdueCount,
+            reviewerScore: typeof ctx.reviewer_score === "number" ? ctx.reviewer_score : prev.reviewerScore,
+            overdueCount: typeof ctx.overdue_maintenance_count === "number" ? ctx.overdue_maintenance_count : prev.overdueCount,
           }));
 
           setProjectLabData((prev) => ({
             ...prev,
-            score: ctx.project_lab_score ?? prev.score,
-            activeProjects: ctx.active_projects_count ?? prev.activeProjects,
+            score: typeof ctx.project_lab_score === "number" ? ctx.project_lab_score : prev.score,
+            activeProjects: typeof ctx.active_projects_count === "number" ? ctx.active_projects_count : prev.activeProjects,
           }));
 
           setSafetyData((prev) => ({
             ...prev,
-            score: ctx.safety_score ?? prev.score,
-            fireExtinguishersInspected: ctx.safety_checklist_complete ?? prev.fireExtinguishersInspected,
+            score: typeof ctx.safety_score === "number" ? ctx.safety_score : prev.score,
+            fireExtinguishersInspected: typeof ctx.safety_checklist_complete === "boolean" ? ctx.safety_checklist_complete : prev.fireExtinguishersInspected,
           }));
         }
 
@@ -182,7 +177,7 @@ export const C6CalculationsTab: React.FC<C6CalculationsTabProps> = ({
             setLabState((prev) => ({
               ...prev,
               labsCount: s.laboratories.length,
-              laboratories: s.laboratories.map((l: any) => ({
+              laboratories: s.laboratories.map((l) => ({
                 name: l.name,
                 capacity: l.student_capacity || 30,
                 workstations: l.major_equipment_count || 30,
@@ -241,8 +236,9 @@ export const C6CalculationsTab: React.FC<C6CalculationsTabProps> = ({
       });
       setEvalResult((prev) => ({ ...prev, [reqId]: res }));
       if (onRefresh) onRefresh();
-    } catch (err: any) {
-      setErrorMessage(err?.response?.data?.detail || "Evaluation execution failed.");
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { data?: { detail?: string } } };
+      setErrorMessage(apiErr?.response?.data?.detail || "Evaluation execution failed.");
     } finally {
       setEvaluatingReq(null);
     }
@@ -304,7 +300,7 @@ export const C6CalculationsTab: React.FC<C6CalculationsTabProps> = ({
           { id: "maintenance_ambience", label: "6.3 Maintenance (10m)", icon: Wrench, score: totalMaintenanceScore, max: 10 },
           { id: "project_lab", label: "6.4 Project Lab (5m)", icon: Hammer, score: totalProjectLabScore, max: 5 },
           { id: "safety", label: "6.5 Safety Measures (10m)", icon: ShieldCheck, score: totalSafetyScore, max: 10 },
-          { id: "eval_runner", label: "Deterministic Evaluator", icon: Play, score: null, max: null },
+          { id: "eval_runner", label: "Run Evaluation", icon: Play, score: null, max: null },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeSubTab === tab.id;
@@ -571,86 +567,15 @@ export const C6CalculationsTab: React.FC<C6CalculationsTabProps> = ({
       )}
 
       {activeSubTab === "eval_runner" && (
-        <div className="space-y-4">
-          <div className="p-4 bg-white rounded-xl border border-[#E3E7DE] shadow-2xs">
-            <h3 className="text-sm font-bold text-[#26332F] mb-1">
-              Criterion 6 Deterministic Evaluation Runner
-            </h3>
-            <p className="text-xs text-[#78847F] mb-4">
-              Execute verified Python deterministic rules for Criterion 6 subcriteria. Results are persisted to the database and update the live Digital Twin state.
-            </p>
-
-            {errorMessage && (
-              <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-
-            <div className="space-y-2.5">
-              {requirements
-                .filter((r) => r.is_active)
-                .map((req) => {
-                  const result = evalResult[req.id];
-                  const isEvaluating = evaluatingReq === req.id;
-                  return (
-                    <div
-                      key={req.id}
-                      className="p-3.5 rounded-lg border border-[#E3E7DE] bg-[#F7F8F4] flex flex-col md:flex-row items-start md:items-center justify-between gap-3"
-                    >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#185C4A]/10 text-[#185C4A]">
-                            {req.code}
-                          </span>
-                          <span className="text-xs font-bold text-[#26332F]">{req.title}</span>
-                          <span className="text-xs text-[#78847F]">({req.weightage} Marks)</span>
-                        </div>
-                        <div className="text-[11px] text-[#78847F] mt-1 font-mono">
-                          Rule: {req.evaluation_rule_key}
-                        </div>
-                        {result && (
-                          <div className="mt-2 text-xs font-semibold flex items-center gap-2">
-                            <span
-                              className={cn(
-                                "px-2 py-0.5 rounded text-[10px] font-bold",
-                                result.status === "PASS"
-                                  ? "bg-emerald-100 text-emerald-800"
-                                  : result.status === "WARNING"
-                                  ? "bg-amber-100 text-amber-800"
-                                  : "bg-red-100 text-red-800"
-                              )}
-                            >
-                              {result.status}
-                            </span>
-                            <span>Score Attained: {result.score_attained} / {result.max_score}</span>
-                          </div>
-                        )}
-                      </div>
-
-                      <button
-                        onClick={() => handleEvaluate(req.id, req.evaluation_rule_key)}
-                        disabled={isEvaluating}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#185C4A] text-white text-xs font-bold hover:bg-[#124739] disabled:opacity-50 transition-colors cursor-pointer shrink-0"
-                      >
-                        {isEvaluating ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            <span>Evaluating...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Play className="h-3.5 w-3.5" />
-                            <span>Run Rule Evaluation</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-        </div>
+        <CriterionEvaluationRunner
+          title="Evaluate Criterion 6 Requirements (80 marks)"
+          description="Run the official evaluation for Criterion 6 requirements. Results are saved automatically."
+          requirements={requirements}
+          evaluatingReq={evaluatingReq}
+          evalResult={evalResult}
+          errorMessage={errorMessage}
+          onEvaluate={handleEvaluate}
+        />
       )}
     </div>
   );
